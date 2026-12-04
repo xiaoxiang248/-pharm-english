@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f766e" />
+<title>药学英语构词卡（单文件版）</title>
+<style>
+:root {
+  --bg: #f7f8f7;
+  --surface: #ffffff;
+  --ink: #1a2421;
+  --ink-2: #4a5b56;
+  --ink-3: #7b8b86;
+  --line: #e2e8e5;
+  --brand: #0f766e;
+  --brand-weak: #e6f4f1;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --good: #15803d;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 40, 34, .06), 0 8px 24px rgba(16, 40, 34, .06);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+/* 关键：.chips/.grid 设了 display，会盖掉 [hidden] 的 UA 规则，必须强制 */
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: calc(64px + var(--safe-b));
+}
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+.muted { color: var(--ink-3); }
+.small { font-size: 13px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(247, 248, 247, .92);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 14px 10px;
+}
+.topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topbar h1 { font-size: 17px; }
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5d1; display: inline-block; }
+.dot.ok { background: #22c55e; }
+.dot.err { background: #ef4444; }
+.dot.busy { background: #f59e0b; }
+
+.icon-btn {
+  min-width: 40px; min-height: 40px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  font-size: 15px; font-weight: 600;
+}
+.icon-btn:active { transform: scale(.97); }
+
+.search { display: flex; gap: 8px; margin-top: 8px; }
+.search input {
+  flex: 1; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  font-size: 16px; /* 关键：小于 16px 会触发 iOS 自动放大 */
+}
+.search input:focus { outline: 2px solid var(--brand-weak); border-color: var(--brand); }
+
+.btn-primary, .btn-ghost {
+  min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 600;
+  border: 1px solid transparent;
+}
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:disabled { opacity: .5; }
+.btn-ghost { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+.btn-ghost.small, .btn-primary.small { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.btn-ghost.danger { color: var(--bad); }
+
+/* ---------- 筛选 ---------- */
+.chips {
+  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity;
+  padding: 10px 14px; position: sticky; top: var(--chip-top, 108px); z-index: 25;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; scroll-snap-align: start;
+  min-height: 38px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chip .n { opacity: .65; font-weight: 500; margin-left: 4px; }
+
+/* ---------- 卡片 ---------- */
+main { padding: 14px; max-width: 1200px; margin: 0 auto; }
+.hint { color: var(--ink-3); font-size: 14px; margin-bottom: 10px; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; box-shadow: var(--shadow); text-align: left; width: 100%;
+  display: block; transition: border-color .15s, transform .1s;
+}
+.card:active { transform: scale(.995); }
+@media (hover: hover) {
+  .card:hover { border-color: #c9d8d3; }
+}
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card-term { font-size: 17px; font-weight: 700; letter-spacing: -.01em; word-break: break-word; }
+.card-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.tag {
+  display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+  background: var(--brand-weak); color: var(--brand); white-space: nowrap;
+}
+.tag-ai { background: #fff4e5; color: var(--warn); }
+.tag-ok { background: #e8f7ee; color: var(--good); }
+.tag-user { background: #eef2ff; color: #4338ca; }
+.card-parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.part {
+  font-size: 13px; padding: 3px 9px; border-radius: 8px; background: #f1f5f4;
+  border: 1px solid var(--line); color: var(--ink-2);
+}
+.part b { font-weight: 700; color: var(--ink); }
+.part.affix { background: #eef7f5; }
+.part.root { background: #f4f1fb; }
+.part.suffix { background: #fbf3ee; }
+.card-zh { font-size: 14px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.empty { text-align: center; padding: 28px 10px; color: var(--ink-2); }
+
+/* ---------- 自测 ---------- */
+.quiz { margin-top: 28px; }
+.quiz-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.quiz-head h2 { font-size: 16px; }
+.quiz-score { font-size: 13px; color: var(--ink-3); }
+.q {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; margin-bottom: 10px;
+}
+.q-stem { font-weight: 650; margin-bottom: 10px; font-size: 15px; }
+.q-cat { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+.opt {
+  display: block; width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fcfdfd; min-height: 44px;
+  font-size: 15px;
+}
+.opt:disabled { cursor: default; }
+.opt.correct { border-color: #86efac; background: #f0fdf4; color: #14532d; font-weight: 600; }
+.opt.wrong { border-color: #fca5a5; background: #fef2f2; color: #7f1d1d; }
+.opt.dim { opacity: .55; }
+.exp {
+  margin-top: 8px; padding: 10px 12px; border-radius: 10px; font-size: 14px;
+  background: #f8faf9; border-left: 3px solid var(--brand); color: var(--ink-2);
+}
+.quiz-result {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin: 12px 0;
+}
+.quiz-result .big { font-size: 26px; font-weight: 750; letter-spacing: -.02em; }
+.cat-lines { display: grid; gap: 4px; margin: 10px 0; font-size: 14px; color: var(--ink-2); }
+.cat-lines span { display: flex; justify-content: space-between; }
+
+/* ---------- 页脚 tab ---------- */
+.footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+  display: flex; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: var(--safe-b);
+}
+.tab {
+  flex: 1; min-height: 56px; border: 0; background: none; color: var(--ink-3);
+  font-weight: 600; font-size: 15px;
+}
+.tab.active { color: var(--brand); }
+
+/* ---------- 抽屉 / 面板（手机从底部上滑） ---------- */
+.drawer, .sheet { position: fixed; inset: 0; z-index: 60; }
+.drawer-backdrop, .sheet-backdrop { position: absolute; inset: 0; background: rgba(12, 24, 20, .42); }
+.drawer-panel, .sheet-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto;
+  background: var(--surface); border-radius: 18px 18px 0 0; padding: 8px 16px calc(20px + var(--safe-b));
+  box-shadow: 0 -8px 40px rgba(12, 24, 20, .18); animation: up .18s ease-out;
+}
+@keyframes up { from { transform: translateY(18px); opacity: .6; } to { transform: none; opacity: 1; } }
+.drawer-grab { width: 40px; height: 4px; border-radius: 999px; background: var(--line); margin: 6px auto 8px; }
+.drawer-head, .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.drawer-head h3, .sheet-head h3 { font-size: 17px; }
+.drawer-body h4 { margin: 16px 0 6px; font-size: 14px; color: var(--ink-3); font-weight: 650; letter-spacing: .02em; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.kv:last-child { border-bottom: 0; }
+.basis-block { background: #f8faf9; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 14.5px; color: var(--ink-2); }
+.basis-block b { color: var(--ink); }
+.not-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+.src-list { list-style: none; margin: 0; padding: 0; }
+.src-list li { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.src-list li:last-child { border-bottom: 0; }
+.src-list a { color: var(--brand); word-break: break-all; text-decoration: none; }
+.src-list .kind { font-size: 11px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; margin-right: 6px; }
+.conf { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.conf-bar { flex: 1; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.conf-bar i { display: block; height: 100%; background: var(--brand); }
+
+/* ---------- AI 面板 ---------- */
+.quick-asks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+.quick-asks button {
+  flex: 0 0 auto; font-size: 13px; padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fbfdfc; color: var(--ink-2);
+}
+.chat-log { min-height: 120px; max-height: 42vh; overflow-y: auto; display: grid; gap: 10px; margin: 6px 0 10px; }
+.msg { padding: 10px 12px; border-radius: 12px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.msg.user { background: var(--brand-weak); color: #0b4f47; justify-self: end; max-width: 85%; }
+.msg.ai { background: #f6f8f7; color: var(--ink); border: 1px solid var(--line); max-width: 95%; }
+.msg.sys { background: #fff8ec; color: #7c4a03; font-size: 13px; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 16px; }
+
+/* ---------- 表单 ---------- */
+.sheet-panel label, #addForm label { display: block; margin: 12px 0; font-size: 14px; color: var(--ink-2); }
+.sheet-panel input, .sheet-panel select, .sheet-panel textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 11px 12px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 16px;
+}
+.sheet-panel textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+.sheet-panel hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.file-btn { display: inline-flex; align-items: center; cursor: pointer; }
+
+/* ---------- 修正记录 ---------- */
+.log-head { margin-bottom: 12px; }
+.log-head h2 { font-size: 18px; margin-bottom: 4px; }
+.log-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.log-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); border-radius: 12px; overflow: hidden; }
+.log-table th, .log-table td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.log-table th { background: #f4f7f6; font-size: 12.5px; color: var(--ink-3); font-weight: 650; white-space: nowrap; }
+.log-table td.before { color: var(--ink-3); text-decoration: line-through; }
+.log-table td.after { color: var(--good); font-weight: 600; }
+.log-empty { padding: 20px; text-align: center; color: var(--ink-3); font-size: 14px; }
+.log-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+
+/* ---------- 平板 / 桌面 ---------- */
+@media (min-width: 640px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .drawer-panel, .sheet-panel { left: auto; right: 0; top: 0; bottom: 0; width: 460px; max-height: none; border-radius: 0; }
+  .drawer-grab { display: none; }
+  .drawer-panel { animation: slide .18s ease-out; }
+  @keyframes slide { from { transform: translateX(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+  .ai-panel { width: 520px; }
+}
+@media (min-width: 1024px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  main { padding: 20px 24px; }
+}
+
+</style>
+</head>
+<body>
+
+
+<header class="topbar">
+  <div class="topbar-row">
+    <h1 id="pageTitle">药学英语构词卡</h1>
+    <div class="topbar-actions">
+      <span id="syncDot" class="dot" title="同步状态"></span>
+      <button id="btnAi" class="icon-btn" aria-label="AI 助手">AI</button>
+      <button id="btnMenu" class="icon-btn" aria-label="设置">≡</button>
+    </div>
+  </div>
+  <form id="searchForm" class="search">
+    <input id="searchInput" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+           placeholder="输入任意药学英文词，如 bioavailability" aria-label="搜索或添加术语" />
+    <button type="submit" class="btn-primary" id="searchBtn">查</button>
+  </form>
+</header>
+
+<nav id="filterBar" class="chips" aria-label="按构词方式筛选"></nav>
+
+<main id="main">
+  <section id="cardsView" aria-live="polite">
+    <div id="cardsHint" class="hint"></div>
+    <div id="cardGrid" class="grid"></div>
+    <div id="emptyState" class="empty" hidden>
+      <p>没找到这个词。</p>
+      <p class="muted">可以直接问 AI，或手动添加一张卡片。</p>
+      <div class="row">
+        <button class="btn-primary" id="btnAskAi">让 AI 拆这个词</button>
+        <button class="btn-ghost" id="btnAddWord">手动添加</button>
+      </div>
+    </div>
+
+    <section id="quizSection" class="quiz">
+      <div class="quiz-head">
+        <h2>自测 · <span id="quizCount">0</span> 题</h2>
+        <div class="quiz-score" id="quizScore">已答 0 / 0</div>
+      </div>
+      <div id="quizList"></div>
+      <div id="quizResult" class="quiz-result" hidden></div>
+      <button id="btnResetQuiz" class="btn-ghost small">重做全部</button>
+    </section>
+  </section>
+
+  <section id="logView" hidden>
+    <div class="log-head">
+      <h2>修正记录</h2>
+      <p class="muted">AI 生成的卡片默认带 <span class="tag tag-ai">AI</span> 标记；你改过的会带 <span class="tag tag-ok">已校</span> 标记并记在这里。</p>
+    </div>
+    <div class="log-tools">
+      <button id="btnExport" class="btn-ghost small">导出 JSON</button>
+      <label class="btn-ghost small file-btn">导入<input type="file" id="fileImport" accept="application/json" hidden /></label>
+      <button id="btnClearLog" class="btn-ghost small danger">清空记录</button>
+    </div>
+    <div id="logTableWrap"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <button id="tabCards" class="tab active">学习</button>
+  <button id="tabLog" class="tab">修正记录</button>
+</footer>
+
+<!-- 卡片依据抽屉 -->
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-backdrop" data-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-grab" data-close></div>
+    <div class="drawer-head">
+      <h3 id="drawerTitle"></h3>
+      <button class="icon-btn" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<!-- AI 面板 -->
+<div id="aiPanel" class="drawer" hidden>
+  <div class="drawer-backdrop" data-close></div>
+  <div class="drawer-panel ai-panel" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+    <div class="drawer-grab" data-close></div>
+    <div class="drawer-head">
+      <h3 id="aiTitle">AI 助手</h3>
+      <button class="icon-btn" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="quick-asks" id="quickAsks"></div>
+    <div class="chat-log" id="chatLog"></div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="问点什么…" aria-label="向 AI 提问" />
+      <button type="submit" class="btn-primary">发</button>
+    </form>
+  </div>
+</div>
+
+<!-- 手动添加 -->
+<div id="addSheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <form id="addForm" class="sheet-panel">
+    <div class="sheet-head"><h3>添加一张卡片</h3><button type="button" class="icon-btn" data-close>×</button></div>
+    <label>术语<input name="term" required placeholder="如 propranolol" /></label>
+    <label>构词类型
+      <select name="cat" id="addCat"></select>
+    </label>
+    <label>成分拆解（每行一段，格式：形式|类型|语源|中文义）
+      <textarea name="parts" rows="3" placeholder="un-|prefix|latin|否定&#10;happy|root|english|快乐&#10;-ness|suffix|english|名词后缀"></textarea>
+    </label>
+    <label>释义<input name="zh" placeholder="中文释义" /></label>
+    <label>出处链接（每行一条，格式：标题|网址）<textarea name="src" rows="2"></textarea></label>
+    <div class="row">
+      <button type="button" class="btn-ghost" id="btnAiFill">让 AI 先补全</button>
+      <button type="submit" class="btn-primary">保存</button>
+    </div>
+  </form>
+</div>
+
+<!-- 设置 -->
+<div id="settingsSheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>设置</h3><button class="icon-btn" data-close>×</button></div>
+    <div class="kv"><span>服务状态</span><span id="stHealth" class="muted">检测中…</span></div>
+    <div class="kv"><span>同步 ID</span><code id="stSyncId">-</code></div>
+    <div class="kv"><span>上次同步</span><span id="stSyncAt" class="muted">从未</span></div>
+    <p class="muted small">同步 ID 是你的共享密钥：两台设备填同一个 ID 就能互通。换设备时把它抄过去即可。</p>
+    <div class="row">
+      <button class="btn-ghost" id="btnCopySync">复制同步码</button>
+      <button class="btn-ghost" id="btnRotateSync">重新生成</button>
+      <button class="btn-primary" id="btnSyncNow">立即同步</button>
+    </div>
+    <hr />
+    <div class="kv"><span>AI 调用</span><span id="stAi" class="muted">-</span></div>
+    <div class="kv"><span>直连密钥</span><span id="stKey" class="muted">未设置</span></div>
+    <label class="small">DeepSeek API Key（只存在这台设备的浏览器里）
+      <input id="inpKey" type="password" autocomplete="off" placeholder="sk-..." />
+    </label>
+    <div class="row">
+      <button class="btn-primary small" id="btnSaveKey">保存密钥</button>
+      <button class="btn-ghost small danger" id="btnClearKey">清除</button>
+    </div>
+    <p class="muted small">单文件版没有服务器，浏览器直接请求 api.deepseek.com（官方已允许跨域）。密钥仅存本机 localStorage，换设备需重新填。</p>
+
+    <hr />
+    <div class="kv"><span>GitHub 同步</span><span id="stGh" class="muted">未启用</span></div>
+    <label class="small">Personal Access Token（权限只要 Gists: Read and write）
+      <input id="inpGhToken" type="password" autocomplete="off" placeholder="ghp_... 或 github_pat_..." />
+    </label>
+    <label class="small">Gist ID（第一台设备留空，点下面的按钮自动创建）
+      <input id="inpGhGist" autocomplete="off" placeholder="留空 = 新建" />
+    </label>
+    <div class="row">
+      <button class="btn-primary small" id="btnGhSave">保存并同步</button>
+      <button class="btn-ghost small" id="btnGhCreate">新建同步仓库</button>
+      <button class="btn-ghost small danger" id="btnGhClear">断开</button>
+    </div>
+    <p class="muted small">Token 只存本机。第二台设备：填同一个 Token + 同一个 Gist ID，点「保存并同步」即可拉取。数据存在你的私有 Gist 里，别人看不到。</p>
+  </div>
+</div>
+
+
+<script>
+window.PE = window.PE || {};
+(window.PE.DB = window.PE.DB || { cards: [], quiz: [] }).cards.push(
+  {
+    id: 'pharmacology', term: 'pharmacology', cat: 'derivation', sub: 'Greek 组合形式 + 学科后缀', field: 'pharmacology',
+    parts: [['pharmaco-', 'combining', 'greek', '药、毒', 'drug, poison'], ['-logy', 'suffix', 'greek', '学科', 'study of']],
+    zh: '药理学：研究药物与机体相互作用规律及机制的学科',
+    en: 'the study of drugs and their actions on living systems',
+    rule: '希腊语组合形式 pharmaco- + 学科后缀 -logy',
+    why: '整体语义完全由两个词素推导，没有自由词干并列，也没有截断',
+    not: { compounding: 'pharmaco- 不能独立成词，不是两个自由词干并列' },
+    src: [['textbook', '医药学英语词汇快捷学习手册·第五章 词根词缀分类例解', 'https://www.ecsponline.com/goods.php?id=33991'], ['etymology', 'etymonline: pharmacology', 'https://www.etymonline.com/word/pharmacology']],
+    conf: 0.97,
+  },
+  {
+    id: 'pharmacokinetics', term: 'pharmacokinetics', cat: 'derivation', sub: 'Greek 组合形式 + 词根 + 后缀', field: 'pharmacology',
+    parts: [['pharmaco-', 'combining', 'greek', '药', 'drug'], ['kinet-', 'root', 'greek', '运动', 'movement'], ['-ics', 'suffix', 'greek', '学科', 'study of']],
+    zh: '药代动力学：研究药物在体内的吸收、分布、代谢、排泄过程',
+    en: 'the study of the fate of a drug in the body (ADME)',
+    rule: '组合形式 + 希腊词根 kinet-（运动）+ 学科后缀',
+    why: 'kinet- 是词根而非独立英文词，属词缀派生',
+    not: { compounding: 'kinet- 不是自由词干', blending: '无成分被截断' },
+    src: [['textbook', '医药学英语词汇快捷学习手册·第二章', 'https://www.ecsponline.com/goods.php?id=33991'], ['etymology', 'etymonline: kinetics', 'https://www.etymonline.com/word/kinetics']],
+    conf: 0.96,
+  },
+  {
+    id: 'pharmacodynamics', term: 'pharmacodynamics', cat: 'derivation', sub: 'Greek 组合形式 + 词根 + 后缀', field: 'pharmacology',
+    parts: [['pharmaco-', 'combining', 'greek', '药', 'drug'], ['dynam-', 'root', 'greek', '力、效力', 'power'], ['-ics', 'suffix', 'greek', '学科', 'study of']],
+    zh: '药效学：研究药物对机体的作用及作用机制',
+    en: 'the study of the biochemical and physiological effects of drugs',
+    rule: '组合形式 + 希腊词根 dynam-（力）+ 学科后缀',
+    why: '与 pharmacokinetics 同构，靠词根区分研究对象',
+    not: { compounding: '无自由词干并列' },
+    src: [['textbook', '医药学英语词汇快捷学习手册·第五章', 'https://www.ecsponline.com/goods.php?id=33991']],
+    conf: 0.96,
+  },
+  {
+    id: 'bioavailability', term: 'bioavailability', cat: 'derivation', sub: '前缀 + 自由词干 + 派生后缀', field: 'pharmacology',
+    parts: [['bio-', 'prefix', 'greek', '生命、生物', 'life'], ['avail', 'root', 'latin', '有用、可取得', 'to be of use'], ['-ability', 'suffix', 'latin', '可…性', 'capacity for']],
+    zh: '生物利用度：药物进入体循环的相对量（AUC 与剂量之比）',
+    en: 'the proportion of an administered dose reaching systemic circulation',
+    rule: '前缀 bio- + 派生词干 + 名词化后缀 -ability',
+    why: '词缀逐层叠加，语义可由词素推导；不是两个独立词并列',
+    not: { compounding: 'bio- 不是可独立使用的词干，实际是前缀叠加' },
+    src: [['textbook', '临床药学英语·药物动力学章节（人卫版）', ''], ['etymology', 'etymonline: avail', 'https://www.etymonline.com/word/avail']],
+    conf: 0.92,
+  },
+  {
+    id: 'contraindication', term: 'contraindication', cat: 'derivation', sub: '拉丁前缀叠加 + 词根 + 名词后缀', field: 'clinical',
+    parts: [['contra-', 'prefix', 'latin', '相反、对抗', 'against'], ['in-', 'prefix', 'latin', '向、加于', 'in, into'], ['dic-', 'root', 'latin', '说、指出', 'to say, point out'], ['-ation', 'suffix', 'latin', '行为、状态', 'action, state']],
+    zh: '禁忌证：某种情况下禁用某药的理由',
+    en: 'a condition in which a drug should not be used',
+    rule: 'contra- + indication（in- + dic- + -ation）逐层派生',
+    why: '整个词是 indication 加否定前缀 contra-，属词缀派生',
+    not: { compounding: '没有两个自由词干并列；indication 是被修饰的派生词' },
+    src: [['etymology', 'etymonline: indication', 'https://www.etymonline.com/word/indication'], ['dictionary', 'Merriam-Webster Medical: contraindication', 'https://www.merriam-webster.com/medical/contraindication']],
+    conf: 0.93,
+  },
+  {
+    id: 'indication', term: 'indication', cat: 'derivation', sub: '拉丁词根 + 名词后缀', field: 'clinical',
+    parts: [['in-', 'prefix', 'latin', '向、加于', 'into'], ['dic-', 'root', 'latin', '说、指出', 'to say'], ['-ation', 'suffix', 'latin', '行为、状态', 'action']],
+    zh: '适应证：药物适用于某种疾病或症状的标注',
+    en: 'a condition for which a drug is intended to be used',
+    rule: 'in- + dic-（说）+ -ation 构成名词',
+    why: '词根与词缀组合，语义可推导',
+    not: { conversion: '词形改变且加了后缀，不是词性零转换' },
+    src: [['etymology', 'etymonline: indication', 'https://www.etymonline.com/word/indication']],
+    conf: 0.93,
+  },
+  {
+    id: 'antihypertensive', term: 'antihypertensive', cat: 'derivation', sub: '多层前缀 + 词根 + 形容词后缀', field: 'pharmacology',
+    parts: [['anti-', 'prefix', 'greek', '抗、反', 'against'], ['hyper-', 'prefix', 'greek', '过高', 'over, above'], ['tens-', 'root', 'latin', '张力、压力', 'to stretch, tension'], ['-ive', 'suffix', 'latin', '具…性质的', 'tending to']],
+    zh: '抗高血压药（的）：用于降低血压的药物',
+    en: 'a drug used to lower blood pressure',
+    rule: 'anti- + hyper- + tension + -ive，四个词素层层叠加',
+    why: '每个成分都是词缀或词根，不能独立成词，属派生',
+    not: { compounding: 'hyper- / tens- 不是自由词干' },
+    src: [['etymology', 'etymonline: hypertension', 'https://www.etymonline.com/word/hypertension']],
+    conf: 0.94,
+  },
+  {
+    id: 'vasodilator', term: 'vasodilator', cat: 'derivation', sub: '拉丁组合形式 + 施动名词后缀', field: 'pharmacology',
+    parts: [['vaso-', 'combining', 'latin', '血管', 'vessel'], ['dilat-', 'root', 'latin', '扩张', 'to widen'], ['-or', 'suffix', 'latin', '施动者/物', 'agent']],
+    zh: '血管扩张药：使血管平滑肌松弛、管径扩大的药物',
+    en: 'a drug that widens blood vessels',
+    rule: 'vaso-（血管）+ dilat-（扩张）+ -or（剂）',
+    why: '三段均为词缀/词根，组合成"扩张血管的药剂"',
+    not: { compounding: 'vaso- 不能独立成词' },
+    src: [['etymology', 'etymonline: dilate', 'https://www.etymonline.com/word/dilate']],
+    conf: 0.93,
+  },
+  {
+    id: 'bronchodilator', term: 'bronchodilator', cat: 'derivation', sub: '希腊组合形式 + 拉丁词根（混合语源）', field: 'pharmacology',
+    parts: [['broncho-', 'combining', 'greek', '支气管', 'windpipe'], ['dilat-', 'root', 'latin', '扩张', 'to widen'], ['-or', 'suffix', 'latin', '剂', 'agent']],
+    zh: '支气管扩张药：用于哮喘、COPD 缓解气道痉挛',
+    en: 'a drug that relaxes and widens the bronchi',
+    rule: '希腊语 broncho- 与拉丁语 dilat- 拼接的派生词',
+    why: '注意这是"希腊+拉丁"混合语源的派生词，不是英文合成词',
+    not: { compounding: 'broncho- 不能独立成词' },
+    src: [['etymology', 'etymonline: bronchi', 'https://www.etymonline.com/word/bronchi']],
+    conf: 0.92,
+  },
+  {
+    id: 'hypoglycemia', term: 'hypoglycemia', cat: 'derivation', sub: '希腊前缀 + 词根 + 血症后缀', field: 'clinical',
+    parts: [['hypo-', 'prefix', 'greek', '低于、不足', 'under, below'], ['glyc-', 'root', 'greek', '糖、甜', 'sweet, sugar'], ['-emia', 'suffix', 'greek', '血液状态', 'blood condition']],
+    zh: '低血糖：血糖水平低于正常，常见于胰岛素过量',
+    en: 'abnormally low blood glucose',
+    rule: 'hypo-（低）+ glyc-（糖）+ -emia（血症）',
+    why: '-emia 是希腊语"血"的名词后缀，整个词是派生结构',
+    not: { compounding: 'glyc- 与 -emia 都不是自由词干' },
+    src: [['etymology', 'etymonline: glycemia', 'https://www.etymonline.com/word/glycemia']],
+    conf: 0.96,
+  },
+  {
+    id: 'nephrotoxicity', term: 'nephrotoxicity', cat: 'derivation', sub: '希腊组合形式 + 词根 + 名词后缀', field: 'pharmacology',
+    parts: [['nephro-', 'combining', 'greek', '肾', 'kidney'], ['toxic-', 'root', 'greek', '毒', 'poison'], ['-ity', 'suffix', 'latin', '性质、状态', 'quality']],
+    zh: '肾毒性：药物或毒物对肾脏造成的损害',
+    en: 'the property of being toxic to the kidneys',
+    rule: 'nephro-（肾）+ toxic-（毒）+ -ity（性质）',
+    why: '三段为词缀/词根，非自由词干并列',
+    not: { compounding: 'nephro- 不能独立成词' },
+    src: [['etymology', 'etymonline: nephro-', 'https://www.etymonline.com/word/nephro-']],
+    conf: 0.95,
+  },
+  {
+    id: 'hepatotoxicity', term: 'hepatotoxicity', cat: 'derivation', sub: '希腊组合形式 + 词根 + 名词后缀', field: 'pharmacology',
+    parts: [['hepato-', 'combining', 'greek', '肝', 'liver'], ['toxic-', 'root', 'greek', '毒', 'poison'], ['-ity', 'suffix', 'latin', '性质、状态', 'quality']],
+    zh: '肝毒性：药物引起肝细胞损伤的性质',
+    en: 'the property of being toxic to the liver',
+    rule: 'hepato-（肝）+ toxic- + -ity，与 nephrotoxicity 同构',
+    why: '同一套构词模板换词根，属派生',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: hepato-', 'https://www.etymonline.com/word/hepato-']],
+    conf: 0.95,
+  },
+  {
+    id: 'pharmacophore', term: 'pharmacophore', cat: 'derivation', sub: '希腊组合形式 + 携带后缀', field: 'medchem',
+    parts: [['pharmaco-', 'combining', 'greek', '药', 'drug'], ['-phore', 'suffix', 'greek', '携带者', 'bearer']],
+    zh: '药效团：分子中与受体结合并产生生物活性所必需的空间与电子特征集合',
+    en: 'the set of structural features required for biological activity',
+    rule: 'pharmaco- + -phore（携带者）',
+    why: '-phore 是希腊语后缀（如 chromophore 发色团），不是自由词干',
+    not: { compounding: 'pharmaco- 不能独立成词' },
+    src: [['dictionary', 'IUPAC: pharmacophore', 'https://goldbook.iupac.org/terms/view/PT07062']],
+    conf: 0.9,
+  },
+  {
+    id: 'tachyphylaxis', term: 'tachyphylaxis', cat: 'derivation', sub: '希腊前缀 + 希腊名词', field: 'pharmacology',
+    parts: [['tachy-', 'prefix', 'greek', '快速', 'swift'], ['phylaxis', 'root', 'greek', '防护、守卫', 'protection']],
+    zh: '快速耐受：反复用药后短时间内反应迅速减弱',
+    en: 'rapidly developing tolerance after repeated doses',
+    rule: 'tachy-（快）+ phylaxis（防护）',
+    why: '两个希腊词素拼接，phylaxis 不是英语自由词干',
+    not: { compounding: 'phylaxis 不是英语自由词干' },
+    src: [['dictionary', 'Merriam-Webster Medical: tachyphylaxis', 'https://www.merriam-webster.com/medical/tachyphylaxis']],
+    conf: 0.88,
+  },
+  {
+    id: 'half-life', term: 'half-life', cat: 'compounding', sub: '两个自由词干', field: 'pharmacology',
+    parts: [['half', 'word', 'english', '一半', 'half'], ['life', 'word', 'english', '生命、寿命', 'life']],
+    zh: '半衰期：血药浓度下降一半所需的时间（t½）',
+    en: 'the time for plasma concentration to fall by half',
+    rule: '两个可独立使用的英语词 half + life 直接组合',
+    why: 'half 与 life 都能单独成词，符合合成法',
+    not: { derivation: '没有任何词缀' },
+    src: [['dictionary', 'Merriam-Webster Medical: half-life', 'https://www.merriam-webster.com/medical/half-life']],
+    conf: 0.96,
+  },
+  {
+    id: 'first-pass-effect', term: 'first-pass effect', cat: 'compounding', sub: '三个自由词干', field: 'pharmacology',
+    parts: [['first', 'word', 'english', '第一', 'first'], ['pass', 'word', 'english', '通过', 'pass'], ['effect', 'word', 'english', '效应', 'effect']],
+    zh: '首过效应：口服药经门静脉入肝，在进入体循环前被代谢',
+    en: 'presystemic metabolism of an oral drug before reaching circulation',
+    rule: 'first + pass + effect 三个自由词干组合',
+    why: '三词都能独立使用，且各自保留自身含义',
+    not: { derivation: '没有词缀' },
+    src: [['textbook', '临床药学英语·生物药剂学章节', '']],
+    conf: 0.94,
+  },
+  {
+    id: 'therapeutic-index', term: 'therapeutic index', cat: 'compounding', sub: '两个自由词干（术语短语）', field: 'pharmacology',
+    parts: [['therapeutic', 'word', 'greek', '治疗的', 'healing'], ['index', 'word', 'latin', '指数', 'indicator']],
+    zh: '治疗指数：治疗剂量与中毒剂量的比值（常以 TD50/ED50 表示）',
+    en: 'ratio of toxic dose to effective dose',
+    rule: '两个独立词构成的名词短语',
+    why: '两个成分都能单独成词，属合成法；注意它是短语型术语',
+    not: { borrowing: '单个成分虽源自希腊/拉丁，但整体是英语自由组合' },
+    src: [['dictionary', 'Merriam-Webster Medical: therapeutic index', 'https://www.merriam-webster.com/medical/therapeutic%20index']],
+    conf: 0.9,
+  },
+  {
+    id: 'side-effect', term: 'side effect', cat: 'compounding', sub: '两个自由词干', field: 'clinical',
+    parts: [['side', 'word', 'english', '旁、附', 'side'], ['effect', 'word', 'english', '效应', 'effect']],
+    zh: '副作用：治疗剂量下出现与治疗目的无关的反应',
+    en: 'an unintended effect occurring at therapeutic doses',
+    rule: 'side + effect 两个自由词',
+    why: '可直接拆成两个独立单词',
+    not: { derivation: '无词缀' },
+    src: [['dictionary', 'Merriam-Webster Medical: side effect', 'https://www.merriam-webster.com/medical/side%20effect']],
+    conf: 0.94,
+  },
+  {
+    id: 'adverse-reaction', term: 'adverse reaction', cat: 'compounding', sub: '两个自由词干', field: 'clinical',
+    parts: [['adverse', 'word', 'latin', '不利的', 'unfavorable'], ['reaction', 'word', 'latin', '反应', 'reaction']],
+    zh: '不良反应：用药后出现的与用药目的无关的有害反应',
+    en: 'a harmful or unintended response to a medicine',
+    rule: 'adverse + reaction 两个自由词',
+    why: '两个词可独立使用；反应本身 re- + ag- + -tion 虽为派生，但整词层面是合成',
+    not: { derivation: '整词不是"词干+词缀"的单一派生结构' },
+    src: [['who', 'WHO: Adverse drug reactions', 'https://www.who.int/teams/regulation-prequalification/regulation-medicines/pharmacovigilance']],
+    conf: 0.88,
+  },
+  {
+    id: 'propranolol', term: 'propranolol', cat: 'inn_stem', sub: 'WHO 词干 -olol', field: 'pharmacology',
+    parts: [['propran-', 'root', 'english', '丙醇骨架（propan-）', 'propanol stem'], ['-olol', 'stem', 'english', 'INN 词干：β 肾上腺素受体阻滞剂', 'beta-blocker stem']],
+    zh: '普萘洛尔：第一个用于临床的非选择性 β 受体阻滞剂',
+    en: 'a non-selective beta-adrenergic receptor blocker',
+    rule: '词尾 -olol 是 WHO 登记的 INN 词干，标明 β 受体阻滞剂药类',
+    why: '通用名的词尾是被规定出来的"药类标记"，不是普通后缀派生，必须查 WHO 词干表',
+    not: { derivation: '虽形似后缀，但 -olol 是药类命名规则而非普通派生后缀' },
+    src: [['who', 'WHO《Use of stems in the selection of INN》2024', 'https://www.who.int/publications/i/item/9789240099388']],
+    conf: 0.96,
+  },
+  {
+    id: 'losartan', term: 'losartan', cat: 'inn_stem', sub: 'WHO 词干 -sartan', field: 'pharmacology',
+    parts: [['los-', 'root', 'english', '命名前缀（无独立语义）', 'arbitrary prefix'], ['-sartan', 'stem', 'english', 'INN 词干：血管紧张素Ⅱ受体拮抗剂（ARB）', 'angiotensin II receptor blocker']],
+    zh: '氯沙坦：第一个口服 ARB，用于高血压',
+    en: 'an angiotensin II receptor blocker',
+    rule: '词尾 -sartan 为 WHO 词干，代表 ARB 类',
+    why: '看到 -sartan 即可判定药类，属词干命名',
+    not: { derivation: '-sartan 是命名规则而非派生后缀' },
+    src: [['who', 'WHO 词干书 2024（-sartan）', 'https://www.who.int/publications/i/item/9789240099388']],
+    conf: 0.96,
+  },
+  {
+    id: 'atorvastatin', term: 'atorvastatin', cat: 'inn_stem', sub: 'WHO 词干 -statin', field: 'pharmacology',
+    parts: [['atorva-', 'root', 'english', '命名前缀', 'arbitrary prefix'], ['-statin', 'stem', 'english', 'INN 词干：HMG-CoA 还原酶抑制剂', 'HMG-CoA reductase inhibitor']],
+    zh: '阿托伐他汀：他汀类调脂药，抑制胆固醇合成限速酶',
+    en: 'an HMG-CoA reductase inhibitor used for hyperlipidemia',
+    rule: '词尾 -statin 为 WHO 词干，代表他汀类',
+    why: '-statin 不能按英文后缀推导语义，必须查词干表',
+    not: { derivation: '词干是命名约定，不是自然派生' },
+    src: [['who', 'WHO 词干书 2024（-statin）', 'https://www.who.int/publications/i/item/9789240099388']],
+    conf: 0.96,
+  },
+  {
+    id: 'omeprazole', term: 'omeprazole', cat: 'inn_stem', sub: 'WHO 词干 -prazole', field: 'pharmacology',
+    parts: [['ome-', 'root', 'english', '命名前缀（苯并咪唑骨架相关）', 'arbitrary prefix'], ['-prazole', 'stem', 'english', 'INN 词干：质子泵抑制剂（PPI）', 'proton pump inhibitor']],
+    zh: '奥美拉唑：抑制胃壁细胞 H+/K+-ATP 酶，治疗消化性溃疡',
+    en: 'a proton pump inhibitor',
+    rule: '词尾 -prazole 为 WHO 词干，代表 PPI 类',
+    why: '同类词 esomeprazole / lansoprazole 共享该词干',
+    not: { derivation: '词干属药类命名规则' },
+    src: [['who', 'WHO 词干书 2024（-prazole）', 'https://www.who.int/publications/i/item/9789240099388']],
+    conf: 0.96,
+  },
+  {
+    id: 'enalapril', term: 'enalapril', cat: 'inn_stem', sub: 'WHO 词干 -pril', field: 'pharmacology',
+    parts: [['ena-', 'root', 'english', '命名前缀', 'arbitrary prefix'], ['-pril', 'stem', 'english', 'INN 词干：ACE 抑制剂', 'ACE inhibitor']],
+    zh: '依那普利：前药型 ACE 抑制剂，用于高血压与心衰',
+    en: 'an angiotensin-converting enzyme inhibitor',
+    rule: '词尾 -pril 为 WHO 词干，代表 ACEI 类',
+    why: '同类 lisinopril / ramipril 共享 -pril',
+    not: { derivation: '词干属命名规则' },
+    src: [['who', 'WHO 词干书 2024（-pril）', 'https://www.who.int/publications/i/item/9789240099388']],
+    conf: 0.96,
+  },
+  {
+    id: 'nsaid', term: 'NSAID', cat: 'abbreviation', sub: '首字母缩略词（initialism）', field: 'pharmacology',
+    parts: [['N', 'clipped', 'english', 'non-steroidal 非甾体', 'non-steroidal'], ['S', 'clipped', 'english', 'anti-inflammatory 抗炎', 'anti-inflammatory'], ['AID', 'clipped', 'english', 'drug 药物', 'drug']],
+    zh: '非甾体抗炎药：如布洛芬、阿司匹林',
+    en: 'non-steroidal anti-inflammatory drug',
+    rule: '四个词首字母合成，逐字母读作 N-S-A-I-D',
+    why: '首字母缩略词，不能按词素分析语义',
+    not: { blending: '取的是首字母而非词的一部分' },
+    src: [['dictionary', 'Merriam-Webster Medical: NSAID', 'https://www.merriam-webster.com/medical/NSAID']],
+    conf: 0.97,
+  },
+  {
+    id: 'adr', term: 'ADR', cat: 'abbreviation', sub: '首字母缩略词', field: 'clinical',
+    parts: [['A', 'clipped', 'english', 'adverse 不良的', 'adverse'], ['D', 'clipped', 'english', 'drug 药物', 'drug'], ['R', 'clipped', 'english', 'reaction 反应', 'reaction']],
+    zh: '药物不良反应（Adverse Drug Reaction），药物警戒的核心术语',
+    en: 'adverse drug reaction',
+    rule: '三个词首字母，逐字母读',
+    why: '首字母缩略，词尾 R 不代表词根',
+    not: { derivation: '无词缀可拆' },
+    src: [['who', 'WHO 药物警戒定义', 'https://www.who.int/teams/regulation-prequalification/regulation-medicines/pharmacovigilance']],
+    conf: 0.96,
+  },
+  {
+    id: 'ace', term: 'ACE', cat: 'abbreviation', sub: '首字母缩略词', field: 'pharmacology',
+    parts: [['A', 'clipped', 'english', 'angiotensin 血管紧张素', 'angiotensin'], ['C', 'clipped', 'english', 'converting 转化', 'converting'], ['E', 'clipped', 'english', 'enzyme 酶', 'enzyme']],
+    zh: '血管紧张素转化酶；ACE 抑制剂即抑制该酶的降压药',
+    en: 'angiotensin-converting enzyme',
+    rule: '三个词首字母，逐字母读',
+    why: '同一缩写在不同语境可能指不同全称（如 ACE = 评估试验），需看领域',
+    not: { conversion: '缩写不是词性转换' },
+    src: [['dictionary', 'Merriam-Webster Medical: ACE', 'https://www.merriam-webster.com/medical/ACE']],
+    conf: 0.93,
+  },
+  {
+    id: 'ssri', term: 'SSRI', cat: 'abbreviation', sub: '首字母缩略词', field: 'pharmacology',
+    parts: [['S', 'clipped', 'english', 'selective 选择性', 'selective'], ['S', 'clipped', 'english', 'serotonin 5-羟色胺', 'serotonin'], ['R', 'clipped', 'english', 'reuptake 再摄取', 'reuptake'], ['I', 'clipped', 'english', 'inhibitor 抑制剂', 'inhibitor']],
+    zh: '选择性 5-羟色胺再摄取抑制剂，一线抗抑郁药（如氟西汀、舍曲林）',
+    en: 'selective serotonin reuptake inhibitor',
+    rule: '四个词首字母合成，逐字母读',
+    why: '同类还有 SNRI（加去甲肾上腺素），靠缩写区分机制',
+    not: { blending: '不是截取词的部分再拼接' },
+    src: [['dictionary', 'Merriam-Webster Medical: SSRI', 'https://www.merriam-webster.com/medical/SSRI']],
+    conf: 0.95,
+  },
+  {
+    id: 'antagonist', term: 'antagonist', cat: 'derivation', sub: '希腊前缀 + 词根 + 名词后缀', field: 'pharmacology',
+    parts: [['anti-', 'prefix', 'greek', '对抗', 'against'], ['agon-', 'root', 'greek', '争夺、竞赛', 'contest'], ['-ist', 'suffix', 'greek', '人/物', 'one who']],
+    zh: '拮抗剂：与受体结合但不激活受体，阻断激动剂作用',
+    en: 'a drug that binds a receptor without activating it',
+    rule: 'anti-（对抗）+ agon-（竞赛）+ -ist（者）',
+    why: '词源上来自希腊语"竞争者"，英语中按 anti- + agonist 理解，属派生',
+    not: { borrowing: '英语中已可按词缀拆解，不整体借词理解' },
+    src: [['etymology', 'etymonline: antagonist', 'https://www.etymonline.com/word/antagonist']],
+    conf: 0.86,
+  },
+  {
+    id: 'placebo', term: 'placebo', cat: 'borrowing', sub: '拉丁语借词', field: 'clinical',
+    parts: [['placebo', 'word', 'latin', '拉丁语"我将使人愉悦"（placere 取悦）', 'Latin "I shall please"']],
+    zh: '安慰剂：无药理活性的对照制剂；安慰剂效应即由此得名',
+    en: 'an inert treatment given for psychological effect',
+    rule: '整体借自拉丁语《圣经》语汇 placebo，不能拆成英文词素',
+    why: '它不是一个派生词，而是完整的拉丁语形式进入英语',
+    not: { derivation: '英语中无对应的 place- 与 -bo 词素' },
+    src: [['etymology', 'etymonline: placebo', 'https://www.etymonline.com/word/placebo']],
+    conf: 0.94,
+  },
+);
+
+</script>
+<script>
+window.PE = window.PE || {};
+(window.PE.DB = window.PE.DB || { cards: [], quiz: [] }).cards.push(
+  {
+    id: 'tablet', term: 'tablet', cat: 'borrowing', sub: '法语/拉丁语借词', field: 'pharmaceutics',
+    parts: [['tablet', 'word', 'latin', '拉丁 tabula（板）→ 法语 tablette（小片）', 'Latin tabula "board" → Fr. tablette']],
+    zh: '片剂：药物与辅料压制成的固体制剂',
+    en: 'a compressed solid dosage form',
+    rule: '整体借自法语 tablette（拉丁 tabula 的指小形式）',
+    why: '英语中不能把 tablet 拆成 tabl- + -et 来推导药片义，属整体借词',
+    not: { derivation: '英语里没有能产的 tabl- 词根' },
+    src: [['etymology', 'etymonline: tablet', 'https://www.etymonline.com/word/tablet']],
+    conf: 0.9,
+  },
+  {
+    id: 'capsule', term: 'capsule', cat: 'derivation', sub: '拉丁词根 + 指小后缀', field: 'pharmaceutics',
+    parts: [['caps-', 'root', 'latin', '盒、容器（capsa）', 'box, case'], ['-ule', 'suffix', 'latin', '指小', 'diminutive']],
+    zh: '胶囊剂：以明胶等囊材包裹药物的固体制剂',
+    en: 'a shell-enclosed solid dosage form',
+    rule: '拉丁 capsa（盒）+ 指小后缀 -ule → "小盒子"',
+    why: '与 tablet 不同，capsule 的构词在英语里仍可识别（-ule 指小后缀）',
+    not: { borrowing: '英语中 -ule 仍是有意义的指小后缀，可拆解' },
+    src: [['etymology', 'etymonline: capsule', 'https://www.etymonline.com/word/capsule']],
+    conf: 0.88,
+  },
+  {
+    id: 'suspension', term: 'suspension', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['sus-', 'prefix', 'latin', '在下（sub 的变体）', 'under'], ['pens-', 'root', 'latin', '悬挂（pendere）', 'to hang'], ['-ion', 'suffix', 'latin', '名词化', 'noun of action']],
+    zh: '混悬剂：难溶性固体药物分散于液体介质中的制剂',
+    en: 'a dispersion of insoluble solid particles in a liquid',
+    rule: 'sus-（在下）+ pens-（悬挂）+ -ion',
+    why: '"悬在下面"→颗粒悬浮，语义可由词素推导',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: suspension', 'https://www.etymonline.com/word/suspension']],
+    conf: 0.94,
+  },
+  {
+    id: 'emulsion', term: 'emulsion', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['e-', 'prefix', 'latin', '向外（ex-）', 'out'], ['mulg-', 'root', 'latin', '挤奶（mulgere）', 'to milk'], ['-ion', 'suffix', 'latin', '名词化', 'noun of action']],
+    zh: '乳剂：两种互不相溶液体形成的分散体系（O/W 或 W/O）',
+    en: 'a dispersion of one immiscible liquid in another',
+    rule: 'e- + mulg-（挤奶）+ -ion → "像奶一样"',
+    why: '词根 mulg- 在英语中已不自由，只能通过词素拆解理解',
+    not: { borrowing: '拉丁词根仍可识别并对应"乳状"语义' },
+    src: [['etymology', 'etymonline: emulsion', 'https://www.etymonline.com/word/emulsion']],
+    conf: 0.93,
+  },
+  {
+    id: 'excipient', term: 'excipient', cat: 'derivation', sub: '拉丁前缀 + 词根 + 形容词/名词后缀', field: 'pharmaceutics',
+    parts: [['ex-', 'prefix', 'latin', '向外', 'out'], ['cip-', 'root', 'latin', '取（capere）', 'to take'], ['-ient', 'suffix', 'latin', '表施动', 'agent, doing']],
+    zh: '辅料：制剂中除主药外的其他成分（填充剂、黏合剂、崩解剂等）',
+    en: 'an inactive ingredient in a dosage form',
+    rule: 'ex- + cip-（取）+ -ient，"被取来加入的东西"',
+    why: '与 recipient（接受者）同源，靠词根 cip- 关联理解',
+    not: { compounding: '无自由词干并列' },
+    src: [['dictionary', 'Merriam-Webster Medical: excipient', 'https://www.merriam-webster.com/medical/excipient']],
+    conf: 0.9,
+  },
+  {
+    id: 'sustained-release', term: 'sustained release', cat: 'compounding', sub: '两个自由词干', field: 'pharmaceutics',
+    parts: [['sustained', 'word', 'latin', '持续的', 'sustained'], ['release', 'word', 'english', '释放', 'release']],
+    zh: '缓释：使药物在体内缓慢持续释放的制剂设计',
+    en: 'a formulation that releases drug slowly over time',
+    rule: 'sustained + release 两个自由词',
+    why: '两个词都能独立使用；注意 sustained 本身来自 sus-+tain，但整词层面是合成',
+    not: { derivation: '整词不是单一派生结构' },
+    src: [['dictionary', 'Merriam-Webster: sustained-release', 'https://www.merriam-webster.com/dictionary/sustained-release']],
+    conf: 0.88,
+  },
+  {
+    id: 'enteric-coating', term: 'enteric coating', cat: 'compounding', sub: '两个自由词干', field: 'pharmaceutics',
+    parts: [['enteric', 'word', 'greek', '肠的（enteron）', 'intestinal'], ['coating', 'word', 'english', '包衣', 'coating']],
+    zh: '肠溶包衣：使片剂在胃中不溶、到肠道才崩解释放',
+    en: 'a coating that resists gastric acid and dissolves in the intestine',
+    rule: 'enteric + coating 两个自由词',
+    why: 'enteric 是完整形容词、coating 是完整名词，属合成',
+    not: { derivation: '两个成分均可独立成词' },
+    src: [['etymology', 'etymonline: enteric', 'https://www.etymonline.com/word/enteric']],
+    conf: 0.88,
+  },
+  {
+    id: 'controlled-release', term: 'controlled release', cat: 'compounding', sub: '两个自由词干', field: 'pharmaceutics',
+    parts: [['controlled', 'word', 'latin', '受控的', 'controlled'], ['release', 'word', 'english', '释放', 'release']],
+    zh: '控释：按设定速率恒速释放药物（如渗透泵片）',
+    en: 'a formulation releasing drug at a controlled rate',
+    rule: 'controlled + release 两个自由词',
+    why: '与 sustained release 同类，靠修饰词区分释放动力学',
+    not: { derivation: '无词缀叠加' },
+    src: [['dictionary', 'Merriam-Webster: controlled-release', 'https://www.merriam-webster.com/dictionary/controlled-release']],
+    conf: 0.88,
+  },
+  {
+    id: 'dosage-form', term: 'dosage form', cat: 'compounding', sub: '两个自由词干', field: 'pharmaceutics',
+    parts: [['dosage', 'word', 'latin', '剂量（dose + -age）', 'dose'], ['form', 'word', 'latin', '剂型、形式', 'form']],
+    zh: '剂型：药物制成的给药形式（片剂、注射剂、气雾剂等）',
+    en: 'the physical form in which a drug is administered',
+    rule: 'dosage + form 两个自由词',
+    why: '整词层面是合成；dosage 内部再有 dose+-age 派生，属两层结构',
+    not: { derivation: '整词不是单一"词干+词缀"' },
+    src: [['textbook', '药剂学（人卫版）剂型章节', '']],
+    conf: 0.86,
+  },
+  {
+    id: 'drug-delivery-system', term: 'drug delivery system', cat: 'compounding', sub: '三个自由词干', field: 'pharmaceutics',
+    parts: [['drug', 'word', 'french', '药物', 'drug'], ['delivery', 'word', 'english', '递送', 'delivery'], ['system', 'word', 'greek', '系统', 'system']],
+    zh: '给药系统（DDS）：控制药物释放与靶向递送的系统设计',
+    en: 'a formulation or device for controlled drug delivery',
+    rule: 'drug + delivery + system 三个自由词',
+    why: '三词均可独立使用，属典型复合短语',
+    not: { blending: '无成分被截断' },
+    src: [['literature', 'Journal of Controlled Release（DDS 综述）', 'https://www.sciencedirect.com/journal/journal-of-controlled-release']],
+    conf: 0.9,
+  },
+  {
+    id: 'lyophilization', term: 'lyophilization', cat: 'derivation', sub: '希腊词根 + 希腊词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['lyo-', 'combining', 'greek', '溶解（lyein）', 'to loosen, dissolve'], ['phil-', 'root', 'greek', '喜爱（philein）', 'to love'], ['-ization', 'suffix', 'greek', '使…化', 'process of']],
+    zh: '冷冻干燥（冻干）：先冻结再减压升华除水，用于生物制品',
+    en: 'freeze-drying',
+    rule: 'lyo-（溶）+ phil-（爱）+ -ization，"与溶剂相亲"→干燥除溶剂',
+    why: '三个词素均不可独立成词，属派生',
+    not: { compounding: '均为希腊词素，非英语自由词干' },
+    src: [['etymology', 'etymonline: lyophilize', 'https://www.etymonline.com/word/lyophilize']],
+    conf: 0.89,
+  },
+  {
+    id: 'dissolution', term: 'dissolution', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['dis-', 'prefix', 'latin', '分开', 'apart'], ['solu-', 'root', 'latin', '松开（solvere）', 'to loosen'], ['-tion', 'suffix', 'latin', '名词化', 'noun of action']],
+    zh: '溶出：固体药物在介质中溶解的过程；溶出度是重要质量指标',
+    en: 'the process by which a solid dissolves',
+    rule: 'dis-（分散）+ solu-（松开）+ -tion',
+    why: '与 solution 同源，靠前缀区分"过程"与"结果"',
+    not: { compounding: '无自由词干' },
+    src: [['textbook', '中国药典·溶出度检查法（通则 0931）', '']],
+    conf: 0.94,
+  },
+  {
+    id: 'disintegration', term: 'disintegration', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['dis-', 'prefix', 'latin', '否定、分开', 'apart'], ['integr-', 'root', 'latin', '完整（integer）', 'whole'], ['-ation', 'suffix', 'latin', '过程', 'process']],
+    zh: '崩解：片剂在介质中解体的过程；崩解时限是片剂的基本检查项',
+    en: 'the breaking apart of a tablet',
+    rule: 'dis- + integr-（整体）+ -ation → "完整性被破坏"',
+    why: '与 integrate、integrity 同词根，语义可推导',
+    not: { compounding: '无自由词干' },
+    src: [['textbook', '中国药典·崩解时限检查法（通则 0921）', '']],
+    conf: 0.93,
+  },
+  {
+    id: 'granulation', term: 'granulation', cat: 'derivation', sub: '拉丁词根 + 指小后缀 + 名词后缀', field: 'pharmaceutics',
+    parts: [['gran-', 'root', 'latin', '颗粒（granum）', 'grain'], ['-ul-', 'suffix', 'latin', '指小', 'diminutive'], ['-ation', 'suffix', 'latin', '过程', 'process']],
+    zh: '制粒：将粉末制成颗粒的单元操作，分湿法制粒与干法制粒',
+    en: 'the process of forming granules from powders',
+    rule: 'granum（颗粒）+ -ule（小）+ -ation（过程）',
+    why: '-ation 与 -ule 是清晰的派生后缀',
+    not: { compounding: '无自由词干并列' },
+    src: [['textbook', '药剂学（人卫版）·固体制剂单元操作', '']],
+    conf: 0.91,
+  },
+  {
+    id: 'ointment', term: 'ointment', cat: 'derivation', sub: '借词词干 + 英语名词后缀', field: 'pharmaceutics',
+    parts: [['oint', 'root', 'latin', '涂抹（ungere → 法语 oint）', 'to anoint'], ['-ment', 'suffix', 'latin', '名词后缀', 'noun suffix']],
+    zh: '软膏剂：药物均匀分散于半固体基质中，供皮肤外用的制剂',
+    en: 'a semisolid preparation applied to the skin',
+    rule: '法语 oint（拉丁 ungere 过去分词）+ 英语名词后缀 -ment',
+    why: '词干来自借词，但 -ment 是英语构词后缀，故整词归派生；这是"借词+派生"的混合型',
+    not: { borrowing: '词干虽是借词，但加了英语后缀 -ment，已不是整体借入' },
+    src: [['etymology', 'etymonline: ointment', 'https://www.etymonline.com/word/ointment']],
+    conf: 0.85,
+  },
+  {
+    id: 'suppository', term: 'suppository', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['sup-', 'prefix', 'latin', '在下方（sub-）', 'under'], ['pos-', 'root', 'latin', '放置（ponere）', 'to place'], ['-itory', 'suffix', 'latin', '处所/剂', 'place, agent']],
+    zh: '栓剂：塞入腔道（直肠、阴道）后在体温下熔融释放药物的固体制剂',
+    en: 'a solid dosage form inserted into a body cavity',
+    rule: 'sup-（下）+ pos-（放）+ -itory（处所）→"放在下面"',
+    why: '构词与"置入体位"直接对应，属可拆解的派生',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: suppository', 'https://www.etymonline.com/word/suppository']],
+    conf: 0.9,
+  },
+  {
+    id: 'transdermal', term: 'transdermal', cat: 'derivation', sub: '拉丁前缀 + 希腊词根 + 形容词后缀', field: 'pharmaceutics',
+    parts: [['trans-', 'prefix', 'latin', '穿过', 'across'], ['derm-', 'root', 'greek', '皮肤（derma）', 'skin'], ['-al', 'suffix', 'latin', '…的', 'pertaining to']],
+    zh: '经皮给药：贴剂通过皮肤吸收进入体循环，如芬太尼透皮贴',
+    en: 'administered through the skin',
+    rule: 'trans-（穿过）+ derm-（皮肤）+ -al',
+    why: '语义完全由词素组合得出',
+    not: { compounding: 'derm- 不能独立成词' },
+    src: [['etymology', 'etymonline: dermal', 'https://www.etymonline.com/word/dermal']],
+    conf: 0.94,
+  },
+  {
+    id: 'parenteral', term: 'parenteral', cat: 'derivation', sub: '希腊前缀 + 希腊词根 + 形容词后缀', field: 'pharmaceutics',
+    parts: [['para-', 'prefix', 'greek', '在旁边、旁路', 'beside'], ['enter-', 'root', 'greek', '肠（enteron）', 'intestine'], ['-al', 'suffix', 'latin', '…的', 'pertaining to']],
+    zh: '肠外给药：不经胃肠道，如静脉、肌内、皮下注射',
+    en: 'administered by a route other than the gut',
+    rule: 'para-（旁）+ enter-（肠）+ -al → "绕过肠道的"',
+    why: '字面"肠旁"，正好解释为何指注射等非口服途径',
+    not: { compounding: '无自由词干并列' },
+    src: [['etymology', 'etymonline: parenteral', 'https://www.etymonline.com/word/parenteral']],
+    conf: 0.93,
+  },
+  {
+    id: 'isotonic', term: 'isotonic', cat: 'derivation', sub: '希腊前缀 + 词根 + 形容词后缀', field: 'pharmaceutics',
+    parts: [['iso-', 'prefix', 'greek', '相等', 'equal'], ['ton-', 'root', 'greek', '张力（tonos）', 'tension'], ['-ic', 'suffix', 'greek', '…的', 'pertaining to']],
+    zh: '等渗：溶液渗透压与血浆相同（约 300 mOsm/L），注射剂基本要求',
+    en: 'having the same osmotic pressure as plasma',
+    rule: 'iso-（等）+ ton-（张力）+ -ic',
+    why: '与 hypotonic / hypertonic 构成同一系列，靠前缀区分',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: isotonic', 'https://www.etymonline.com/word/isotonic']],
+    conf: 0.94,
+  },
+  {
+    id: 'viscosity', term: 'viscosity', cat: 'derivation', sub: '拉丁词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['visc-', 'root', 'latin', '黏（viscum 槲寄生黏液）', 'sticky'], ['-osity', 'suffix', 'latin', '性质', 'quality']],
+    zh: '黏度：流体流动阻力的量度，影响混悬剂与注射液的可注射性',
+    en: 'a measure of a fluid\'s resistance to flow',
+    rule: 'visc-（黏）+ -osity（性质）',
+    why: '与 viscous 同词根，后缀区分名词与形容词',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: viscosity', 'https://www.etymonline.com/word/viscosity']],
+    conf: 0.92,
+  },
+  {
+    id: 'nanoparticle', term: 'nanoparticle', cat: 'derivation', sub: '希腊前缀 + 拉丁词根 + 指小后缀', field: 'pharmaceutics',
+    parts: [['nano-', 'prefix', 'greek', '纳米（nanos 侏儒）', 'dwarf, billionth'], ['part-', 'root', 'latin', '部分（pars）', 'part'], ['-icle', 'suffix', 'latin', '指小', 'diminutive']],
+    zh: '纳米粒：粒径 1–1000 nm 的载药粒子，用于靶向与缓释',
+    en: 'a particle in the nanometre range',
+    rule: 'nano-（10⁻⁹）+ particle（part + -icle）',
+    why: '前缀 + 派生词干，属派生；不是两个自由词（particle 虽自由，但 nano- 是前缀）',
+    not: { compounding: 'nano- 不能独立成词，且 particle 本身已是派生词' },
+    src: [['literature', 'International Journal of Pharmaceutics（纳米制剂）', 'https://www.sciencedirect.com/journal/international-journal-of-pharmaceutics']],
+    conf: 0.85,
+  },
+  {
+    id: 'tincture', term: 'tincture', cat: 'derivation', sub: '拉丁词根 + 名词后缀', field: 'pharmaceutics',
+    parts: [['tinct-', 'root', 'latin', '染色（tingere）', 'to dye'], ['-ure', 'suffix', 'latin', '名词后缀', 'noun suffix']],
+    zh: '酊剂：药物用规定浓度乙醇浸出或溶解制成的液体制剂',
+    en: 'an alcoholic or hydroalcoholic extract',
+    rule: 'tinct-（染色）+ -ure → "染上药物成分的液体"',
+    why: '与 tincture of iodine（碘酊）对应，语义可从"浸出、着色"推导',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: tincture', 'https://www.etymonline.com/word/tincture']],
+    conf: 0.87,
+  },
+  {
+    id: 'gmp', term: 'GMP', cat: 'abbreviation', sub: '首字母缩略词', field: 'pharmaceutics',
+    parts: [['G', 'clipped', 'english', 'Good 良好', 'good'], ['M', 'clipped', 'english', 'Manufacturing 生产', 'manufacturing'], ['P', 'clipped', 'english', 'Practice 规范', 'practice']],
+    zh: '药品生产质量管理规范：药品生产的强制性质量管理体系',
+    en: 'Good Manufacturing Practice',
+    rule: '三个词首字母，逐字母读',
+    why: '法规领域的固定缩写，不能按词素拆解',
+    not: { derivation: '无词缀' },
+    src: [['who', 'WHO: GMP for pharmaceutical products', 'https://www.who.int/teams/health-product-policy-and-standards/standards-and-specifications/norms-and-standards-for-pharmaceuticals']],
+    conf: 0.95,
+  },
+  {
+    id: 'hplc', term: 'HPLC', cat: 'abbreviation', sub: '首字母缩略词', field: 'pharmaceutics',
+    parts: [['H', 'clipped', 'english', 'High 高效', 'high'], ['P', 'clipped', 'english', 'Performance 性能', 'performance'], ['L', 'clipped', 'english', 'Liquid 液相', 'liquid'], ['C', 'clipped', 'english', 'Chromatography 色谱', 'chromatography']],
+    zh: '高效液相色谱法：药典含量测定与有关物质检查的主力方法',
+    en: 'High-Performance Liquid Chromatography',
+    rule: '四个词首字母，逐字母读',
+    why: '仪器分析方法缩写，常见于药典通则',
+    not: { blending: '取首字母而非截取词段' },
+    src: [['textbook', '中国药典·高效液相色谱法（通则 0512）', '']],
+    conf: 0.95,
+  },
+  {
+    id: 'auc', term: 'AUC', cat: 'abbreviation', sub: '首字母缩略词', field: 'pharmacology',
+    parts: [['A', 'clipped', 'english', 'Area 面积', 'area'], ['U', 'clipped', 'english', 'Under 下方', 'under'], ['C', 'clipped', 'english', 'Curve 曲线', 'curve']],
+    zh: '药时曲线下面积：反映药物总暴露量，是生物等效性评价的核心参数',
+    en: 'Area Under the plasma concentration-time Curve',
+    rule: '三个词首字母',
+    why: '药代参数缩写；同类还有 Cmax、Tmax、t½',
+    not: { derivation: '无词缀' },
+    src: [['literature', 'FDA Bioequivalence Guidance（AUC 定义）', 'https://www.fda.gov/regulatory-information/search-fda-guidance-documents']],
+    conf: 0.93,
+  },
+  {
+    id: 'bid', term: 'b.i.d.', cat: 'abbreviation', sub: '处方拉丁缩写', field: 'clinical',
+    parts: [['b.', 'clipped', 'latin', 'bis 两次', 'twice'], ['i.', 'clipped', 'latin', 'in 在…中', 'in'], ['d.', 'clipped', 'latin', 'die 日', 'day']],
+    zh: '每日两次（bis in die）：处方与医嘱中的拉丁缩写',
+    en: 'twice daily',
+    rule: '拉丁语 bis in die 的首字母缩写，带缩写点',
+    why: '属处方拉丁缩写体系，与英文首字母缩写（NSAID）来源不同，不能混讲',
+    not: { derivation: '无词缀；也不是英语词的首字母' },
+    src: [['textbook', '医药学英语词汇手册·第九章 处方用拉丁缩写词', 'https://www.ecsponline.com/goods.php?id=33991']],
+    conf: 0.95,
+  },
+  {
+    id: 'elixir', term: 'elixir', cat: 'borrowing', sub: '阿拉伯语借词', field: 'pharmaceutics',
+    parts: [['elixir', 'word', 'arabic', '阿拉伯 al-iksīr（哲人石）', 'Arabic al-iksīr']],
+    zh: '醑剂/甘香酒剂：含乙醇与芳香剂的澄明甜味液体制剂',
+    en: 'a sweetened hydroalcoholic solution',
+    rule: '整体借自阿拉伯语 al-iksīr，经中世纪拉丁语进入英语',
+    why: '不能拆成英语词素；同源借词还有 alcohol、alkali、sugar',
+    not: { derivation: '英语中无对应词根词缀' },
+    src: [['etymology', 'etymonline: elixir', 'https://www.etymonline.com/word/elixir']],
+    conf: 0.93,
+  },
+  {
+    id: 'syrup', term: 'syrup', cat: 'borrowing', sub: '阿拉伯语借词', field: 'pharmaceutics',
+    parts: [['syrup', 'word', 'arabic', '阿拉伯 sharāb（饮料）', 'Arabic sharāb']],
+    zh: '糖浆剂：含高浓度蔗糖的浓甜水溶液，常用于儿童用药',
+    en: 'a concentrated sugar solution',
+    rule: '整体借自阿拉伯语 sharāb，经拉丁语 sirupus 进入英语',
+    why: '音形在借入过程中已变形，无法按英语词素拆解',
+    not: { derivation: '英语中无 syrup 的词根词缀' },
+    src: [['etymology', 'etymonline: syrup', 'https://www.etymonline.com/word/syrup']],
+    conf: 0.93,
+  },
+  {
+    id: 'vehicle', term: 'vehicle', cat: 'borrowing', sub: '拉丁语借词', field: 'pharmaceutics',
+    parts: [['vehic-', 'root', 'latin', '运送（vehere）', 'to carry'], ['-le', 'suffix', 'latin', '工具', 'instrument']],
+    zh: '赋形剂/载体：药物制剂中承载主药的介质（此处义为"载体"）',
+    en: 'the carrier medium of a formulation',
+    rule: '拉丁 vehiculum（运输工具）整体借入，英语中仍可识别词根 vehic-',
+    why: '药物语境中引申为"载体"，属借词义项扩展',
+    not: { compounding: '无自由词干并列' },
+    src: [['etymology', 'etymonline: vehicle', 'https://www.etymonline.com/word/vehicle']],
+    conf: 0.84,
+  },
+  {
+    id: 'cosmeceutical', term: 'cosmeceutical', cat: 'blending', sub: '拼合混成词', field: 'pharmaceutics',
+    parts: [['cosme-', 'clipped', 'greek', 'cosmetic 化妆品（截断）', 'cosmetic (truncated)'], ['-ceutical', 'clipped', 'greek', 'pharmaceutical 药品（截断）', 'pharmaceutical (truncated)']],
+    zh: '药妆品：介于化妆品与药品之间、含活性成分的功能性护肤产品',
+    en: 'a cosmetic with pharmaceutical-like active ingredients',
+    rule: 'cosmetic 取 cosme- + pharmaceutical 取 -ceutical，两端都被截断后拼接',
+    why: '关键判据：两个来源词都有成分被截断，因此是拼合而非合成',
+    not: { compounding: 'cosmetic 与 pharmaceutical 都未完整保留，compounding 要求自由词干完整' },
+    src: [['etymology', 'etymonline: cosmetic', 'https://www.etymonline.com/word/cosmetic']],
+    conf: 0.9,
+  },
+);
+
+</script>
+<script>
+window.PE = window.PE || {};
+(window.PE.DB = window.PE.DB || { cards: [], quiz: [] }).cards.push(
+  {
+    id: 'prodrug', term: 'prodrug', cat: 'derivation', sub: '拉丁前缀 + 自由词干', field: 'medchem',
+    parts: [['pro-', 'prefix', 'latin', '在前、前体', 'before'], ['drug', 'word', 'french', '药物', 'drug']],
+    zh: '前药：本身无活性，在体内经代谢转化后才有药理作用的化合物',
+    en: 'an inactive compound metabolised into an active drug',
+    rule: '前缀 pro-（前体）+ 自由词 drug',
+    why: '虽然有自由词，但 pro- 是词缀，整词靠词缀派生新义，故归派生法',
+    not: { compounding: 'compounding 要求两个成分都是自由词干' },
+    src: [['dictionary', 'IUPAC: prodrug', 'https://goldbook.iupac.org/terms/view/P04860']],
+    conf: 0.88,
+  },
+  {
+    id: 'metabolite', term: 'metabolite', cat: 'derivation', sub: '希腊前缀 + 词根 + 名词后缀', field: 'medchem',
+    parts: [['meta-', 'prefix', 'greek', '改变、之后', 'change, after'], ['bol-', 'root', 'greek', '投掷（ballein）', 'to throw'], ['-ite', 'suffix', 'greek', '化学名词后缀', 'chemical noun suffix']],
+    zh: '代谢物：药物在体内经代谢产生的产物，可具活性或毒性',
+    en: 'a product of drug metabolism',
+    rule: 'meta-（转变）+ bol-（投掷）+ -ite（化学名词）',
+    why: '与 metabolism 同源，语义为"被改变的东西"',
+    not: { compounding: '无自由词干并列' },
+    src: [['etymology', 'etymonline: metabolism', 'https://www.etymonline.com/word/metabolism']],
+    conf: 0.92,
+  },
+  {
+    id: 'stereoselective', term: 'stereoselective', cat: 'derivation', sub: '希腊前缀 + 拉丁词根 + 形容词后缀', field: 'medchem',
+    parts: [['stereo-', 'prefix', 'greek', '立体（stereos 固体）', 'solid, 3-D'], ['select-', 'root', 'latin', '选择（seligere）', 'to choose'], ['-ive', 'suffix', 'latin', '…的', 'tending to']],
+    zh: '立体选择性：只对某一特定构型（如 R 型）起作用的性质',
+    en: 'selective for one stereoisomer',
+    rule: 'stereo-（立体）+ select-（选择）+ -ive',
+    why: '三段为词缀/词根组合，语义可推导',
+    not: { compounding: 'stereo- 不能独立成词' },
+    src: [['dictionary', 'IUPAC: stereoselectivity', 'https://goldbook.iupac.org/terms/view/S05991']],
+    conf: 0.92,
+  },
+  {
+    id: 'sulfonamide', term: 'sulfonamide', cat: 'derivation', sub: '化学词根 + 官能团后缀', field: 'medchem',
+    parts: [['sulfon-', 'root', 'latin', '磺酰基（sulfur 衍生）', 'sulfonyl'], ['-amide', 'suffix', 'latin', '酰胺官能团', 'amide group']],
+    zh: '磺胺类：含 —SO₂NH₂ 结构的抗菌药母核，如磺胺甲噁唑',
+    en: 'a compound containing the sulfonamide group',
+    rule: 'sulfon-（磺酰基）+ -amide（酰胺）',
+    why: '官能团后缀 -amide 是化学命名中的派生后缀',
+    not: { compounding: '-amide 是官能团后缀，不是独立词' },
+    src: [['dictionary', 'IUPAC: sulfonamide', 'https://goldbook.iupac.org/']],
+    conf: 0.87,
+  },
+  {
+    id: 'chirality', term: 'chirality', cat: 'derivation', sub: '希腊词根 + 名词后缀', field: 'medchem',
+    parts: [['chir-', 'root', 'greek', '手（cheir）', 'hand'], ['-ality', 'suffix', 'latin', '性质', 'quality']],
+    zh: '手性：分子与其镜像不能重合的性质，药物两对映体活性常不同',
+    en: 'the property of being non-superimposable on its mirror image',
+    rule: 'chir-（手）+ -ality（性质）→ "手性"',
+    why: '左手右手互为镜像的比喻直接来自词根，语义可推导',
+    not: { compounding: '无自由词干' },
+    src: [['dictionary', 'IUPAC: chirality', 'https://goldbook.iupac.org/terms/view/C01058']],
+    conf: 0.94,
+  },
+  {
+    id: 'enantiomer', term: 'enantiomer', cat: 'derivation', sub: '希腊前缀 + 希腊词根', field: 'medchem',
+    parts: [['enantio-', 'combining', 'greek', '相反（enantios）', 'opposite'], ['-mer', 'suffix', 'greek', '部分（meros）', 'part']],
+    zh: '对映体：互为镜像、不能重合的两个异构体（如 R- 与 S- 型）',
+    en: 'one of a pair of mirror-image stereoisomers',
+    rule: 'enantio-（相反）+ -mer（部分）',
+    why: '-mer 是化学命名中的构型词缀，同 diastereomer、polymer',
+    not: { compounding: '两段都不是英语自由词' },
+    src: [['dictionary', 'IUPAC: enantiomer', 'https://goldbook.iupac.org/terms/view/E02069']],
+    conf: 0.93,
+  },
+  {
+    id: 'racemate', term: 'racemate', cat: 'derivation', sub: '拉丁词根 + 化学名词后缀', field: 'medchem',
+    parts: [['racem-', 'root', 'latin', '葡萄串（racemus）', 'cluster of grapes'], ['-ate', 'suffix', 'latin', '化学名词/盐', 'chemical noun']],
+    zh: '外消旋体：等量左旋与右旋对映体组成的混合物，旋光相互抵消',
+    en: 'a 1:1 mixture of two enantiomers',
+    rule: 'racem-（葡萄串）+ -ate → 因葡萄酸晶形得名',
+    why: '命名源于酒石酸结晶形态的比喻，但英语中按词根+后缀构词',
+    not: { borrowing: '英语中 racem- 词根可识别并参与新词构造（racemic）' },
+    src: [['etymology', 'etymonline: racemic', 'https://www.etymonline.com/word/racemic']],
+    conf: 0.85,
+  },
+  {
+    id: 'benzodiazepine', term: 'benzodiazepine', cat: 'derivation', sub: '多个组合形式拼接', field: 'medchem',
+    parts: [['benzo-', 'combining', 'english', '苯环', 'benzene ring'], ['di-', 'prefix', 'greek', '两个', 'two'], ['aza-', 'combining', 'latin', '氮原子替换碳', 'nitrogen'], ['-epine', 'suffix', 'greek', '七元环', 'seven-membered ring']],
+    zh: '苯二氮䓬类：地西泮等镇静催眠抗焦虑药的结构母核',
+    en: 'a class of compounds with a benzene ring fused to a diazepine ring',
+    rule: '苯环（benzo-）+ 二（di-）+ 氮（aza-）+ 七元环（-epine）',
+    why: '名字是结构式逐段翻译，属化学命名的派生组合',
+    not: { compounding: '各部分都不是可独立使用的英文词' },
+    src: [['dictionary', 'IUPAC: benzodiazepine', 'https://goldbook.iupac.org/']],
+    conf: 0.86,
+  },
+  {
+    id: 'alkaloid', term: 'alkaloid', cat: 'derivation', sub: '阿拉伯语借词词根 + 希腊后缀', field: 'medchem',
+    parts: [['alkali', 'root', 'arabic', '阿拉伯 al-qily（草木灰）', 'Arabic al-qily "ashes"'], ['-oid', 'suffix', 'greek', '类似（eidos 形状）', 'like, form of']],
+    zh: '生物碱：含氮碱性天然产物，如吗啡、奎宁、麻黄碱',
+    en: 'a nitrogen-containing basic natural product',
+    rule: 'alkali（阿拉伯语"灰"）+ -oid（希腊语"类似"）',
+    why: '词根来自阿拉伯语但已进入英语，加 -oid 构成"类碱物质"，属派生',
+    not: { borrowing: '整词不是整体借入，而是英语中 alkali + -oid 构成' },
+    src: [['etymology', 'etymonline: alkaloid', 'https://www.etymonline.com/word/alkaloid']],
+    conf: 0.9,
+  },
+  {
+    id: 'glycoside', term: 'glycoside', cat: 'derivation', sub: '希腊词根 + 化学名词后缀', field: 'medchem',
+    parts: [['glyc-', 'root', 'greek', '糖、甜（glykys）', 'sweet, sugar'], ['-os-', 'suffix', 'greek', '化学连接元音', 'linking vowel'], ['-ide', 'suffix', 'greek', '化合物名词后缀', 'compound suffix']],
+    zh: '糖苷：糖与非糖部分（苷元）以苷键连接的化合物，如地高辛',
+    en: 'a compound of a sugar with a non-sugar aglycone',
+    rule: 'glyc-（糖）+ -os- + -ide（化合物）',
+    why: '化学命名中的常用后缀组合，语义可推导',
+    not: { compounding: '无自由词干' },
+    src: [['dictionary', 'IUPAC: glycoside', 'https://goldbook.iupac.org/terms/view/G02674']],
+    conf: 0.9,
+  },
+  {
+    id: 'lipophilicity', term: 'lipophilicity', cat: 'derivation', sub: '希腊组合形式 + 词根 + 名词后缀', field: 'medchem',
+    parts: [['lipo-', 'combining', 'greek', '脂肪（lipos）', 'fat'], ['phil-', 'root', 'greek', '喜爱（philein）', 'to love'], ['-icity', 'suffix', 'latin', '性质', 'quality']],
+    zh: '亲脂性：药物分配进入脂相的能力，常用 logP 衡量',
+    en: 'affinity for lipid environments',
+    rule: 'lipo-（脂）+ phil-（亲）+ -icity（性质）',
+    why: '与 hydrophilicity 构成对立系列，靠词根区分',
+    not: { compounding: '无自由词干' },
+    src: [['dictionary', 'IUPAC: lipophilicity', 'https://goldbook.iupac.org/']],
+    conf: 0.92,
+  },
+  {
+    id: 'nucleophile', term: 'nucleophile', cat: 'derivation', sub: '拉丁词根 + 希腊后缀', field: 'medchem',
+    parts: [['nucleo-', 'combining', 'latin', '核（nucleus）', 'kernel, nucleus'], ['-phile', 'suffix', 'greek', '亲…的（philein）', 'loving']],
+    zh: '亲核试剂：向缺电子中心提供电子对的物种（如药物代谢中的谷胱甘肽）',
+    en: 'an electron-pair donor',
+    rule: 'nucleo-（核）+ -phile（亲）',
+    why: '-phile 是能产命名后缀，同 electrophile、hydrophile',
+    not: { compounding: '两个成分都不是可独立使用的词' },
+    src: [['dictionary', 'IUPAC: nucleophile', 'https://goldbook.iupac.org/terms/view/N04251']],
+    conf: 0.93,
+  },
+  {
+    id: 'electrophile', term: 'electrophile', cat: 'derivation', sub: '希腊词根 + 希腊后缀', field: 'medchem',
+    parts: [['electro-', 'combining', 'greek', '电（elektron 琥珀）', 'electricity'], ['-phile', 'suffix', 'greek', '亲…的', 'loving']],
+    zh: '亲电试剂：缺电子、可接受电子对的物种；药物代谢活化常产生亲电中间体',
+    en: 'an electron-pair acceptor',
+    rule: 'electro-（电）+ -phile（亲）',
+    why: '与 nucleophile 对立，同用 -phile 后缀',
+    not: { compounding: '无自由词干并列' },
+    src: [['dictionary', 'IUPAC: electrophile', 'https://goldbook.iupac.org/terms/view/E02020']],
+    conf: 0.93,
+  },
+  {
+    id: 'isomer', term: 'isomer', cat: 'derivation', sub: '希腊前缀 + 希腊词根', field: 'medchem',
+    parts: [['iso-', 'prefix', 'greek', '相同', 'equal, same'], ['-mer', 'suffix', 'greek', '部分（meros）', 'part']],
+    zh: '异构体：分子式相同而结构或构型不同的化合物',
+    en: 'compounds with the same formula but different structures',
+    rule: 'iso-（相同）+ -mer（部分）→ "同样部分组成"',
+    why: '同分异构的意思正是"成分相同、组合不同"',
+    not: { compounding: '-mer 不是英语自由词' },
+    src: [['etymology', 'etymonline: isomer', 'https://www.etymonline.com/word/isomer']],
+    conf: 0.93,
+  },
+  {
+    id: 'tautomer', term: 'tautomer', cat: 'derivation', sub: '希腊前缀 + 希腊词根', field: 'medchem',
+    parts: [['tauto-', 'prefix', 'greek', '同一（to auto）', 'the same'], ['-mer', 'suffix', 'greek', '部分（meros）', 'part']],
+    zh: '互变异构体：质子转移导致的可逆异构形式（如酮式-烯醇式）',
+    en: 'a readily interconvertible isomer via proton shift',
+    rule: 'tauto-（同一）+ -mer（部分）',
+    why: '与 isomer 同构，靠前缀 tauto- 区分"可互变"',
+    not: { compounding: '无自由词干' },
+    src: [['dictionary', 'IUPAC: tautomerism', 'https://goldbook.iupac.org/terms/view/T06252']],
+    conf: 0.91,
+  },
+  {
+    id: 'biotransformation', term: 'biotransformation', cat: 'derivation', sub: '多前缀 + 词根 + 名词后缀', field: 'medchem',
+    parts: [['bio-', 'prefix', 'greek', '生物', 'life'], ['trans-', 'prefix', 'latin', '转变', 'across, change'], ['form-', 'root', 'latin', '形状（forma）', 'shape'], ['-ation', 'suffix', 'latin', '过程', 'process']],
+    zh: '生物转化：药物在体内经酶催化发生化学结构改变的过程（即代谢）',
+    en: 'enzymatic chemical modification of a drug in the body',
+    rule: 'bio- + trans- + form- + -ation 四段派生',
+    why: '逐层词缀叠加，"在生物体内改变形态"',
+    not: { compounding: 'form 在此为词根，无自由词干并列' },
+    src: [['textbook', '药物化学（人卫版）·药物代谢章节', '']],
+    conf: 0.92,
+  },
+  {
+    id: 'structure-activity-relationship', term: 'structure-activity relationship', cat: 'compounding', sub: '三个自由词干', field: 'medchem',
+    parts: [['structure', 'word', 'latin', '结构', 'structure'], ['activity', 'word', 'latin', '活性', 'activity'], ['relationship', 'word', 'latin', '关系', 'relationship']],
+    zh: '构效关系（SAR）：药物化学结构与生物活性之间的规律',
+    en: 'the relation between chemical structure and biological activity',
+    rule: '三个独立词组合的名词短语',
+    why: '每个成分都能独立成词，属合成法；缩写为 SAR',
+    not: { derivation: '整词不是单一派生结构' },
+    src: [['textbook', '药物化学（人卫版）·构效关系章节', '']],
+    conf: 0.9,
+  },
+  {
+    id: 'beta-lactam', term: 'β-lactam', cat: 'compounding', sub: '希腊字母 + 化学名词', field: 'medchem',
+    parts: [['β', 'word', 'greek', '第二个字母，标记 β-内酰胺环', 'beta'], ['lactam', 'word', 'latin', '内酰胺（lact- 乳 + -am）', 'lactam ring']],
+    zh: 'β-内酰胺环：青霉素、头孢菌素的核心结构，是抗菌活性必需基团',
+    en: 'the four-membered beta-lactam ring',
+    rule: '希腊字母 β + 完整化学名词 lactam',
+    why: '两个成分都可独立使用（β 为完整符号，lactam 为完整词），属合成',
+    not: { derivation: 'β 不是词缀，lactam 本身已是独立术语' },
+    src: [['dictionary', 'IUPAC: beta-lactam', 'https://goldbook.iupac.org/']],
+    conf: 0.87,
+  },
+  {
+    id: 'molecular-weight', term: 'molecular weight', cat: 'compounding', sub: '两个自由词干（术语）', field: 'medchem',
+    parts: [['molecular', 'word', 'latin', '分子的', 'molecular'], ['weight', 'word', 'english', '重量', 'weight']],
+    zh: '分子量：小分子药物通常要求 < 500 Da 以利于口服吸收（Lipinski 规则）',
+    en: 'the mass of a molecule',
+    rule: 'molecular + weight 两个自由词',
+    why: '两词可独立使用，属合成术语',
+    not: { derivation: '无词缀叠加' },
+    src: [['literature', 'Lipinski, Adv. Drug Deliv. Rev. 1997（Rule of Five）', 'https://www.sciencedirect.com/science/article/abs/pii/S0169409X96004231']],
+    conf: 0.88,
+  },
+  {
+    id: 'volume-of-distribution', term: 'volume of distribution', cat: 'compounding', sub: '三个自由词干', field: 'pharmacology',
+    parts: [['volume', 'word', 'latin', '容积', 'volume'], ['of', 'word', 'english', '的（介词）', 'of'], ['distribution', 'word', 'latin', '分布', 'distribution']],
+    zh: '表观分布容积（Vd）：体内药量与血药浓度的比值，反映药物分布广窄',
+    en: 'apparent volume of distribution',
+    rule: '三个独立词构成的短语',
+    why: '介词 of 也参与组合，整体属合成短语',
+    not: { derivation: '无词缀' },
+    src: [['textbook', '临床药学英语·药代动力学参数', '']],
+    conf: 0.86,
+  },
+  {
+    id: 'sar', term: 'SAR', cat: 'abbreviation', sub: '首字母缩略词', field: 'medchem',
+    parts: [['S', 'clipped', 'english', 'Structure 结构', 'structure'], ['A', 'clipped', 'english', 'Activity 活性', 'activity'], ['R', 'clipped', 'english', 'Relationship 关系', 'relationship']],
+    zh: '构效关系：药物结构与活性之间规律的简称',
+    en: 'structure-activity relationship',
+    rule: '三个词首字母，逐字母读',
+    why: '同一概念既有全称也有缩写，缩写不可再拆',
+    not: { derivation: '无词缀' },
+    src: [['textbook', '药物化学（人卫版）', '']],
+    conf: 0.95,
+  },
+  {
+    id: 'qsar', term: 'QSAR', cat: 'abbreviation', sub: '首字母缩略词', field: 'medchem',
+    parts: [['Q', 'clipped', 'english', 'Quantitative 定量', 'quantitative'], ['S', 'clipped', 'english', 'Structure 结构', 'structure'], ['A', 'clipped', 'english', 'Activity 活性', 'activity'], ['R', 'clipped', 'english', 'Relationship 关系', 'relationship']],
+    zh: '定量构效关系：用数学模型描述结构与活性的定量关系（如 Hansch 分析）',
+    en: 'quantitative structure-activity relationship',
+    rule: '四个词首字母，逐字母读',
+    why: '在 SAR 前加 Q（quantitative），属缩写体系的扩展',
+    not: { blending: '不是截取词段拼接' },
+    src: [['literature', 'Hansch & Fujita, J. Am. Chem. Soc. 1964（Hansch 分析）', 'https://pubs.acs.org/doi/10.1021/ja01058a022']],
+    conf: 0.94,
+  },
+  {
+    id: 'ic50', term: 'IC50', cat: 'abbreviation', sub: '缩写 + 数值', field: 'medchem',
+    parts: [['IC', 'clipped', 'english', 'Inhibitory Concentration 抑制浓度', 'inhibitory concentration'], ['50', 'word', 'english', '50%', '50 percent']],
+    zh: '半数抑制浓度：抑制 50% 目标活性所需的药物浓度，越小活性越强',
+    en: 'half-maximal inhibitory concentration',
+    rule: 'Inhibitory Concentration 首字母 + 50% 数值',
+    why: '缩写与数值直接拼接，属化学/药理通用记号；同类有 EC50、LD50、Ki',
+    not: { derivation: '无词缀；数字不参与构词' },
+    src: [['literature', 'IUPAC: IC50', 'https://goldbook.iupac.org/terms/view/IT07058']],
+    conf: 0.9,
+  },
+  {
+    id: 'cyp450', term: 'CYP450', cat: 'abbreviation', sub: '缩写 + 数值', field: 'medchem',
+    parts: [['CYP', 'clipped', 'english', 'CYtochrome P450 细胞色素', 'cytochrome'], ['450', 'word', 'english', '吸收波长 450 nm', '450 nm']],
+    zh: '细胞色素 P450 酶系：药物代谢的主要酶系统，CYP3A4 代谢约半数药物',
+    en: 'cytochrome P450 enzymes',
+    rule: 'cytochrome 的缩写 CYP + 特征吸收波长 450',
+    why: '450 源于还原态与 CO 结合后在 450 nm 的吸收峰，属历史命名',
+    not: { derivation: '无词缀' },
+    src: [['literature', 'Nelson, Pharmacogenetics 2009（P450 命名法）', 'https://journals.lww.com/jpharmacogenetics/']],
+    conf: 0.85,
+  },
+  {
+    id: 'aspirin', term: 'aspirin', cat: 'blending', sub: '缩合词（化学名截断拼接）', field: 'medchem',
+    parts: [['a-', 'clipped', 'greek', 'acetyl 乙酰基的截断', 'from acetyl'], ['spir-', 'clipped', 'latin', 'Spiraea 绣线菊属（水杨酸来源）', 'from Spiraea'], ['-in', 'suffix', 'latin', '化学名词后缀', 'chemical suffix']],
+    zh: '阿司匹林：乙酰水杨酸，解热镇痛抗炎、小剂量抗血小板',
+    en: 'acetylsalicylic acid',
+    rule: 'acetyl 取 a- + Spiraea 取 spir- + 后缀 -in，两端都被截断',
+    why: '关键判据是有成分被截断后拼接，属拼合词；不是派生（无完整词根），也不是合成',
+    not: { derivation: 'a- 与 spir- 都不是完整语素来源', compounding: 'Spiraea 被截断，未保留自由词干' },
+    src: [['etymology', 'etymonline: aspirin', 'https://www.etymonline.com/word/aspirin']],
+    conf: 0.92,
+  },
+  {
+    id: 'paracetamol', term: 'paracetamol', cat: 'blending', sub: '缩合词（化学名缩写式拼接）', field: 'medchem',
+    parts: [['para-', 'clipped', 'latin', '对位（para-）', 'para'], ['acet-', 'clipped', 'latin', '乙酰（acetyl）', 'acetyl'], ['am-', 'clipped', 'latin', '氨基（amino）', 'amino'], ['-ol', 'clipped', 'latin', '酚（phenol）', 'phenol']],
+    zh: '对乙酰氨基酚：解热镇痛药（美国称 acetaminophen），过量致肝毒性',
+    en: 'N-acetyl-para-aminophenol',
+    rule: 'para + acetyl + amino + phenol 各取片段缩合',
+    why: '四个成分都只保留片段，属拼合词；这也是它比 acetaminophen 更"缩写化"的原因',
+    not: { derivation: '各段不构成正常词缀系统', compounding: '所有成分都被截断' },
+    src: [['etymology', 'etymonline: acetaminophen', 'https://www.etymonline.com/word/acetaminophen']],
+    conf: 0.9,
+  },
+  {
+    id: 'ibuprofen', term: 'ibuprofen', cat: 'blending', sub: '缩合词', field: 'medchem',
+    parts: [['ibu-', 'clipped', 'english', 'isobutyl 异丁基的截断', 'isobutyl'], ['pro-', 'clipped', 'english', 'propanoic 丙酸的截断', 'propanoic'], ['-fen', 'clipped', 'english', 'phenyl 苯基的截断', 'phenyl']],
+    zh: '布洛芬：常用 NSAID，用于镇痛、退热、抗炎',
+    en: 'a common non-steroidal anti-inflammatory drug',
+    rule: 'isobutyl + propanoic + phenyl 各取片段缩合',
+    why: '三段均被截断，属拼合；与 aspirin、paracetamol 同类',
+    not: { compounding: '三个来源词都未完整保留' },
+    src: [['etymology', 'etymonline: ibuprofen', 'https://www.etymonline.com/word/ibuprofen']],
+    conf: 0.9,
+  },
+  {
+    id: 'ampicillin', term: 'ampicillin', cat: 'blending', sub: '缩合词（半合成青霉素命名）', field: 'medchem',
+    parts: [['am-', 'clipped', 'english', 'amino 的截断', 'amino'], ['pi-', 'clipped', 'english', 'benzyl / phenyl 相关片段', 'benzyl group'], ['-cillin', 'clipped', 'english', 'penicillin 的截断，同时也是 INN 词干', 'penicillin stem']],
+    zh: '氨苄西林：广谱半合成青霉素，属 β-内酰胺类',
+    en: 'a broad-spectrum aminopenicillin',
+    rule: '氨基酸片段 + 苯基片段 + penicillin 的截短 -cillin',
+    why: '既有截断拼接（拼合），词尾 -cillin 又是 WHO 词干；按"先查词干"的优先级，本工具归 blending 并注明双重身份',
+    not: { inn_stem: '-cillin 确为 INN 词干，但整词构词方式是截断拼接，故主分类取 blending 并在此注明' },
+    src: [['who', 'WHO 词干书（-cillin）', 'https://www.who.int/publications/i/item/9789240099388'], ['etymology', 'etymonline: penicillin', 'https://www.etymonline.com/word/penicillin']],
+    conf: 0.78,
+  },
+  {
+    id: 'michael-acceptor', term: 'Michael acceptor', cat: 'borrowing', sub: '人名命名（eponym）', field: 'medchem',
+    parts: [['Michael', 'word', 'english', '化学家 Arthur Michael 的姓氏', 'eponym'], ['acceptor', 'word', 'latin', '接受者', 'acceptor']],
+    zh: '迈克尔受体：可发生迈克尔加成（Michael addition）的 α,β-不饱和羰基结构',
+    en: 'an α,β-unsaturated carbonyl that undergoes Michael addition',
+    rule: '人名 + 普通名词构成的命名术语',
+    why: '构词上属"专名+通名"，词源不在词素而在人名，本工具归入借词/命名来源类',
+    not: { compounding: 'Michael 是专名，不是可自由组合的英语词干' },
+    src: [['dictionary', 'IUPAC: Michael addition', 'https://goldbook.iupac.org/terms/view/M03880']],
+    conf: 0.82,
+  },
+  {
+    id: 'schiff-base', term: 'Schiff base', cat: 'borrowing', sub: '人名命名（eponym）', field: 'medchem',
+    parts: [['Schiff', 'word', 'english', '化学家 Hugo Schiff 的姓氏', 'eponym'], ['base', 'word', 'french', '碱', 'base']],
+    zh: '席夫碱：含 C=N 双键的亚胺类化合物，由醛酮与胺缩合生成',
+    en: 'an imine formed by condensation of an aldehyde/ketone with an amine',
+    rule: '人名 + 普通名词',
+    why: '命名来自化学家 Schiff，属专名命名，不能按词素推导',
+    not: { compounding: 'Schiff 是专名，非自由词干' },
+    src: [['dictionary', 'IUPAC: Schiff base', 'https://goldbook.iupac.org/terms/view/S05498']],
+    conf: 0.85,
+  },
+);
+
+</script>
+<script>
+window.PE = window.PE || {};
+(window.PE.DB = window.PE.DB || { cards: [], quiz: [] }).cards.push(
+  {
+    id: 'dose-v', term: 'to dose', cat: 'conversion', sub: '名词转动词（词形不变）', field: 'clinical',
+    parts: [['dose', 'word', 'greek', '剂量（希腊 dosis 给予）→ 动词"给药、定剂量"', 'a giving; to give in doses']],
+    zh: '给药、确定剂量：由名词 dose 直接用作动词（"dose the patient"）',
+    en: 'to administer a dose to a patient',
+    rule: '名词 dose 零派生为动词，拼写不变',
+    why: '词形完全没变、词性从名词变动词，属转化法；这是英语里最高产的构词方式之一',
+    not: { derivation: '没有增加任何词缀' },
+    src: [['etymology', 'etymonline: dose', 'https://www.etymonline.com/word/dose']],
+    conf: 0.93,
+  },
+  {
+    id: 'syringe-v', term: 'to syringe', cat: 'conversion', sub: '名词转动词（词形不变）', field: 'clinical',
+    parts: [['syringe', 'word', 'greek', '注射器（希腊 syrinx 管）→ 动词"用注射器冲洗/注射"', 'a tube; to flush with a syringe']],
+    zh: '用注射器冲洗或注射：由名词 syringe 转作动词（"syringe the wound"）',
+    en: 'to flush or inject using a syringe',
+    rule: '名词直接作动词，无词形变化',
+    why: '与 to dose 同属转化法；名词义仍在，只是句法功能变了',
+    not: { derivation: '无词缀' },
+    src: [['etymology', 'etymonline: syringe', 'https://www.etymonline.com/word/syringe']],
+    conf: 0.92,
+  },
+  {
+    id: 'topical-n', term: 'a topical', cat: 'conversion', sub: '形容词转名词', field: 'clinical',
+    parts: [['topical', 'word', 'greek', '局部的、外用的（topos 地方）→ 名词"外用制剂"', 'of a place; a topical preparation']],
+    zh: '外用制剂：形容词 topical（局部的）转作名词，如 "apply a topical"',
+    en: 'a topical preparation',
+    rule: '形容词加不定冠词后直接作名词使用',
+    why: '词形不变、词性由形容词变名词，属转化法',
+    not: { derivation: '无后缀' },
+    src: [['etymology', 'etymonline: topical', 'https://www.etymonline.com/word/topical']],
+    conf: 0.88,
+  },
+  {
+    id: 'generics', term: 'generics', cat: 'conversion', sub: '形容词转名词（复数）', field: 'clinical',
+    parts: [['generic', 'word', 'latin', '通用名的、非专利的（genus 种类）→ 名词复数"仿制药"', 'of a genus; generic drugs']],
+    zh: '仿制药：形容词 generic（通用的）加 -s 转作名词，指专利到期后仿制的药品',
+    en: 'generic drugs (off-patent equivalents)',
+    rule: '形容词直接加复数标记作名词',
+    why: '仅加复数 -s，不发生构词性词缀派生，本质仍是词性转换',
+    not: { derivation: '复数 -s 属屈折变化，不是派生后缀' },
+    src: [['dictionary', 'Merriam-Webster: generic', 'https://www.merriam-webster.com/dictionary/generic']],
+    conf: 0.84,
+  },
+  {
+    id: 'compliance', term: 'compliance', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'clinical',
+    parts: [['com-', 'prefix', 'latin', '完全、一起', 'together, fully'], ['pli-', 'root', 'latin', '填满（plere）', 'to fill'], ['-ance', 'suffix', 'latin', '名词后缀', 'state, action']],
+    zh: '依从性：患者按医嘱用药的程度（现多用 adherence 替代）',
+    en: 'the extent to which a patient follows prescribed treatment',
+    rule: 'com- + pli-（填满）+ -ance',
+    why: '"完全满足要求"→依从，语义可推导',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: compliance', 'https://www.etymonline.com/word/compliance']],
+    conf: 0.9,
+  },
+  {
+    id: 'adherence', term: 'adherence', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'clinical',
+    parts: [['ad-', 'prefix', 'latin', '向、附着', 'to, toward'], ['her-', 'root', 'latin', '黏附（haerere）', 'to stick'], ['-ence', 'suffix', 'latin', '名词后缀', 'state']],
+    zh: '用药依从性：现代指南更推崇的术语，强调医患共同决策下的坚持用药',
+    en: 'the extent to which a patient continues an agreed treatment plan',
+    rule: 'ad-（附着）+ her-（黏）+ -ence',
+    why: '"黏着在方案上"→坚持用药；与 compliance 的区别在于语用色彩',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: adhere', 'https://www.etymonline.com/word/adhere']],
+    conf: 0.9,
+  },
+  {
+    id: 'prescription', term: 'prescription', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'clinical',
+    parts: [['pre-', 'prefix', 'latin', '事先', 'before'], ['script-', 'root', 'latin', '写（scribere）', 'to write'], ['-tion', 'suffix', 'latin', '名词化', 'noun of action']],
+    zh: '处方：医师开具的用药文书；缩写 Rx（源自拉丁 recipe "取"）',
+    en: 'a written order for a medicine',
+    rule: 'pre-（先）+ script-（写）+ -tion',
+    why: '"先写下的东西"→处方；注意 Rx 是另一套拉丁来源',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: prescription', 'https://www.etymonline.com/word/prescription']],
+    conf: 0.93,
+  },
+  {
+    id: 'administration', term: 'administration', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'clinical',
+    parts: [['ad-', 'prefix', 'latin', '向、加于', 'to'], ['ministr-', 'root', 'latin', '服务、供（ministrare）', 'to serve'], ['-ation', 'suffix', 'latin', '名词化', 'noun of action']],
+    zh: '给药：如 "route of administration"（给药途径）；另有"行政管理"义',
+    en: 'the act of giving a drug',
+    rule: 'ad- + ministr-（服务）+ -ation',
+    why: '同一词根在"给药"与"行政"两个义项并存，属词义扩展',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: administration', 'https://www.etymonline.com/word/administration']],
+    conf: 0.9,
+  },
+  {
+    id: 'injection', term: 'injection', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'clinical',
+    parts: [['in-', 'prefix', 'latin', '向内', 'into'], ['ject-', 'root', 'latin', '投掷（jacere）', 'to throw'], ['-ion', 'suffix', 'latin', '名词化', 'noun of action']],
+    zh: '注射剂/注射：药物经针头注入体内',
+    en: 'the act of introducing a drug with a needle',
+    rule: 'in-（向内）+ ject-（投）+ -ion',
+    why: '"向内投进去"→注射，语义精准可推导',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: injection', 'https://www.etymonline.com/word/injection']],
+    conf: 0.94,
+  },
+  {
+    id: 'infusion', term: 'infusion', cat: 'derivation', sub: '拉丁前缀 + 词根 + 名词后缀', field: 'clinical',
+    parts: [['in-', 'prefix', 'latin', '向内', 'into'], ['fus-', 'root', 'latin', '倾倒（fundere）', 'to pour'], ['-ion', 'suffix', 'latin', '名词化', 'noun of action']],
+    zh: '输注：药物经静脉缓慢滴注（区别于快速推注 bolus）',
+    en: 'slow introduction of fluid into a vein',
+    rule: 'in- + fus-（倒）+ -ion',
+    why: '"倒进去"→输注；与 injection 的"投掷（快速）"形成对照',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: infusion', 'https://www.etymonline.com/word/infusion']],
+    conf: 0.93,
+  },
+  {
+    id: 'intravenous', term: 'intravenous', cat: 'derivation', sub: '拉丁前缀 + 词根 + 形容词后缀', field: 'clinical',
+    parts: [['intra-', 'prefix', 'latin', '在…之内', 'within'], ['ven-', 'root', 'latin', '静脉（vena）', 'vein'], ['-ous', 'suffix', 'latin', '…的', 'pertaining to']],
+    zh: '静脉内的（i.v.）：最常见的注射给药途径',
+    en: 'within a vein',
+    rule: 'intra-（内）+ ven-（静脉）+ -ous',
+    why: '与 intramuscular、subcutaneous 构成同一系列，靠前缀区分途径',
+    not: { compounding: 'ven- 不能独立成词' },
+    src: [['etymology', 'etymonline: intravenous', 'https://www.etymonline.com/word/intravenous']],
+    conf: 0.95,
+  },
+  {
+    id: 'intramuscular', term: 'intramuscular', cat: 'derivation', sub: '拉丁前缀 + 词根 + 形容词后缀', field: 'clinical',
+    parts: [['intra-', 'prefix', 'latin', '在…之内', 'within'], ['muscul-', 'root', 'latin', '肌肉（musculus）', 'muscle'], ['-ar', 'suffix', 'latin', '…的', 'pertaining to']],
+    zh: '肌内的（i.m.）：如免疫接种常用的三角肌注射',
+    en: 'within a muscle',
+    rule: 'intra- + muscul-（肌）+ -ar',
+    why: '同一前缀系统，换词根即换给药途径',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: intramuscular', 'https://www.etymonline.com/word/intramuscular']],
+    conf: 0.94,
+  },
+  {
+    id: 'subcutaneous', term: 'subcutaneous', cat: 'derivation', sub: '拉丁前缀 + 词根 + 形容词后缀', field: 'clinical',
+    parts: [['sub-', 'prefix', 'latin', '在下方', 'under'], ['cutane-', 'root', 'latin', '皮肤（cutis）', 'skin'], ['-ous', 'suffix', 'latin', '…的', 'pertaining to']],
+    zh: '皮下的（s.c.）：如胰岛素皮下注射',
+    en: 'under the skin',
+    rule: 'sub-（下）+ cutane-（皮肤）+ -ous',
+    why: '与 intravenous / intramuscular 同一模板，前缀表空间关系',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: subcutaneous', 'https://www.etymonline.com/word/subcutaneous']],
+    conf: 0.94,
+  },
+  {
+    id: 'pharmacist', term: 'pharmacist', cat: 'derivation', sub: '希腊词根 + 施动者后缀', field: 'clinical',
+    parts: [['pharmac-', 'root', 'greek', '药（pharmakon）', 'drug'], ['-ist', 'suffix', 'greek', '从事…的人', 'one who']],
+    zh: '药师：具备处方审核、调剂与用药指导职责的专业人员',
+    en: 'a licensed professional who dispenses and advises on medicines',
+    rule: 'pharmac-（药）+ -ist（人）',
+    why: '-ist 是最典型的施动者后缀，同 pharmacist / physicist / chemist',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: pharmacy', 'https://www.etymonline.com/word/pharmacy']],
+    conf: 0.95,
+  },
+  {
+    id: 'therapeutics', term: 'therapeutics', cat: 'derivation', sub: '希腊词根 + 学科后缀', field: 'clinical',
+    parts: [['therapeut-', 'root', 'greek', '治疗（therapeuein 照护）', 'to heal'], ['-ics', 'suffix', 'greek', '学科、技艺', 'art, study of']],
+    zh: '治疗学：研究疾病治疗方法的学科',
+    en: 'the branch of medicine concerned with treatment',
+    rule: 'therapeut-（治疗）+ -ics（学科）',
+    why: '与 pharmacology 同用 -ics 后缀，但词根不同',
+    not: { compounding: '无自由词干' },
+    src: [['etymology', 'etymonline: therapeutic', 'https://www.etymonline.com/word/therapeutic']],
+    conf: 0.93,
+  },
+  {
+    id: 'polypharmacy', term: 'polypharmacy', cat: 'derivation', sub: '希腊前缀 + 自由词干', field: 'clinical',
+    parts: [['poly-', 'prefix', 'greek', '多', 'many'], ['pharmacy', 'word', 'greek', '用药、药学', 'pharmacy']],
+    zh: '多重用药：同时使用五种以上药物，是老年患者用药风险的重要来源',
+    en: 'concurrent use of multiple medicines',
+    rule: '前缀 poly-（多）+ 自由词 pharmacy',
+    why: '虽有自由词，但新义由前缀赋予，整词仍是派生；注意与 compounding 的区别在于 poly- 不能独立成词',
+    not: { compounding: 'poly- 不能独立使用，compounding 要求两个自由词干' },
+    src: [['literature', 'WHO: Medication safety in polypharmacy (2019)', 'https://www.who.int/publications/i/item/WHO-UHC-SDS-2019.11']],
+    conf: 0.88,
+  },
+  {
+    id: 'adverse-event', term: 'adverse event', cat: 'compounding', sub: '两个自由词干', field: 'clinical',
+    parts: [['adverse', 'word', 'latin', '不利的', 'unfavorable'], ['event', 'word', 'latin', '事件', 'event']],
+    zh: '不良事件（AE）：用药期间发生的不良医学事件，不一定与药物有因果关系',
+    en: 'any untoward medical occurrence',
+    rule: 'adverse + event 两个自由词',
+    why: '与 adverse reaction 的区别：事件不强调因果，反应强调因果',
+    not: { derivation: '无词缀叠加' },
+    src: [['who', 'WHO 药物警戒指南', 'https://www.who.int/teams/regulation-prequalification/regulation-medicines/pharmacovigilance']],
+    conf: 0.9,
+  },
+  {
+    id: 'therapeutic-drug-monitoring', term: 'therapeutic drug monitoring', cat: 'compounding', sub: '四个自由词干', field: 'clinical',
+    parts: [['therapeutic', 'word', 'greek', '治疗的', 'therapeutic'], ['drug', 'word', 'french', '药物', 'drug'], ['monitoring', 'word', 'latin', '监测', 'monitoring']],
+    zh: '治疗药物监测（TDM）：测定血药浓度以个体化调整剂量，适用于地高辛、万古霉素等窄治疗窗药物',
+    en: 'measurement of plasma drug concentrations to individualise dosing',
+    rule: '三个独立词构成的术语短语',
+    why: '每个词都可独立使用，属合成；缩写为 TDM',
+    not: { derivation: '整词不是单一派生结构' },
+    src: [['literature', 'Clinical Pharmacokinetics（TDM 综述）', 'https://link.springer.com/journal/40262']],
+    conf: 0.92,
+  },
+  {
+    id: 'medication-error', term: 'medication error', cat: 'compounding', sub: '两个自由词干', field: 'clinical',
+    parts: [['medication', 'word', 'latin', '用药（medicari 治疗）', 'medication'], ['error', 'word', 'latin', '错误', 'error']],
+    zh: '用药错误：在处方、调配、给药或监测环节发生的可预防性错误',
+    en: 'a preventable event that may cause harm to a patient',
+    rule: 'medication + error 两个自由词',
+    why: '两词均可独立使用',
+    not: { derivation: '无词缀' },
+    src: [['who', 'WHO: Medication Without Harm', 'https://www.who.int/initiatives/medication-without-harm']],
+    conf: 0.9,
+  },
+  {
+    id: 'drug-interaction', term: 'drug interaction', cat: 'compounding', sub: '两个自由词干', field: 'clinical',
+    parts: [['drug', 'word', 'french', '药物', 'drug'], ['interaction', 'word', 'latin', '相互作用', 'interaction']],
+    zh: '药物相互作用：合并用药时药物间互相改变效应或代谢的现象',
+    en: 'the effect one drug has on another',
+    rule: 'drug + interaction 两个自由词',
+    why: '注意 interaction 内部是 inter- + act- + -ion，但整词层面是合成',
+    not: { derivation: '整词不是单一派生结构' },
+    src: [['dictionary', 'Merriam-Webster Medical: drug interaction', 'https://www.merriam-webster.com/medical/drug%20interaction']],
+    conf: 0.9,
+  },
+  {
+    id: 'patient-counseling', term: 'patient counseling', cat: 'compounding', sub: '两个自由词干', field: 'clinical',
+    parts: [['patient', 'word', 'latin', '患者（patiens 承受）', 'patient'], ['counseling', 'word', 'latin', '咨询指导', 'counseling']],
+    zh: '用药指导：药师就用法用量、注意事项向患者提供的咨询',
+    en: 'pharmacist advice to patients about their medicines',
+    rule: 'patient + counseling 两个自由词',
+    why: '合成短语；注意美式拼写 counseling、英式 counselling',
+    not: { derivation: '无词缀叠加' },
+    src: [['textbook', '临床药学英语·药学服务章节', '']],
+    conf: 0.85,
+  },
+  {
+    id: 'chief-complaint', term: 'chief complaint', cat: 'compounding', sub: '两个自由词干', field: 'clinical',
+    parts: [['chief', 'word', 'latin', '主要的（caput 头）', 'principal'], ['complaint', 'word', 'latin', '主诉、不适', 'complaint']],
+    zh: '主诉：患者就诊时陈述的主要症状，缩写 CC',
+    en: 'the primary symptom reported by the patient',
+    rule: 'chief + complaint 两个自由词',
+    why: '合成短语；注意 chief 由拉丁 caput（头）引申为"首要"',
+    not: { derivation: '无词缀' },
+    src: [['dictionary', 'Merriam-Webster: chief complaint', 'https://www.merriam-webster.com/medical/chief%20complaint']],
+    conf: 0.86,
+  },
+  {
+    id: 'po', term: 'p.o.', cat: 'abbreviation', sub: '处方拉丁缩写', field: 'clinical',
+    parts: [['p.', 'clipped', 'latin', 'per 经、由', 'by, through'], ['o.', 'clipped', 'latin', 'os 口', 'mouth']],
+    zh: '口服（per os）：处方与医嘱中的拉丁缩写，带缩写点',
+    en: 'by mouth',
+    rule: '拉丁 per os 的缩写，保留缩写点',
+    why: '属处方拉丁缩写体系，与英文首字母缩写（OTC）来源不同',
+    not: { blending: '不是截取英文词段' },
+    src: [['textbook', '医药学英语词汇手册·第九章 处方用拉丁缩写词', 'https://www.ecsponline.com/goods.php?id=33991']],
+    conf: 0.94,
+  },
+  {
+    id: 'qd', term: 'q.d.', cat: 'abbreviation', sub: '处方拉丁缩写（高危）', field: 'clinical',
+    parts: [['q.', 'clipped', 'latin', 'quaque 每', 'every'], ['d.', 'clipped', 'latin', 'die 日', 'day']],
+    zh: '每日一次（quaque die）。⚠ 该缩写易被误读为 q.i.d.（每日四次），已被 JCAHO 列入"禁止使用缩写"清单，须写成 "daily"',
+    en: 'every day (avoid: easily confused with q.i.d.)',
+    rule: '拉丁 quaque die 的缩写',
+    why: '手写时 q.d. 与 q.i.d. 极易混淆，属用药安全的典型案例',
+    not: { derivation: '无词缀' },
+    src: [['literature', 'The Joint Commission: Do Not Use List', 'https://www.jointcommission.org/standards/do-not-use-list/']],
+    conf: 0.93,
+  },
+  {
+    id: 'prn', term: 'p.r.n.', cat: 'abbreviation', sub: '处方拉丁缩写', field: 'clinical',
+    parts: [['p.', 'clipped', 'latin', 'pro 为了', 'for'], ['r.', 'clipped', 'latin', 're 事情', 'thing'], ['n.', 'clipped', 'latin', 'nata 发生', 'born']],
+    zh: '必要时（pro re nata）：如"疼痛时服用"',
+    en: 'as needed',
+    rule: '拉丁 pro re nata 的缩写',
+    why: '三个拉丁词的缩写拼接，不能按英文理解',
+    not: { derivation: '无词缀' },
+    src: [['textbook', '医药学英语词汇手册·第九章', 'https://www.ecsponline.com/goods.php?id=33991']],
+    conf: 0.9,
+  },
+  {
+    id: 'iv', term: 'i.v.', cat: 'abbreviation', sub: '英文词缩写（拉丁式标点）', field: 'clinical',
+    parts: [['i.', 'clipped', 'latin', 'intra- 在内', 'intra-'], ['v.', 'clipped', 'latin', 'venous 静脉的', 'venous']],
+    zh: '静脉内给药：缩写常带点写成 i.v.，也可写 IV',
+    en: 'intravenous(ly)',
+    rule: 'intravenous 取两段首字母并加缩写点',
+    why: '形式上是英文词的缩写，但受拉丁缩写书写习惯影响保留缩写点',
+    not: { derivation: '无词缀' },
+    src: [['dictionary', 'Merriam-Webster Medical: i.v.', 'https://www.merriam-webster.com/medical/IV']],
+    conf: 0.88,
+  },
+  {
+    id: 'otc', term: 'OTC', cat: 'abbreviation', sub: '首字母缩略词', field: 'clinical',
+    parts: [['O', 'clipped', 'english', 'Over 越过', 'over'], ['T', 'clipped', 'english', 'The 柜台', 'the'], ['C', 'clipped', 'english', 'Counter 柜台', 'counter']],
+    zh: '非处方药：可不经医师处方在药店自行购买的药品（中国称甲类/乙类 OTC）',
+    en: 'over-the-counter (non-prescription) medicine',
+    rule: '三个词首字母，逐字母读',
+    why: '固定缩写，不能按词素分析',
+    not: { derivation: '无词缀' },
+    src: [['dictionary', 'Merriam-Webster Medical: OTC', 'https://www.merriam-webster.com/medical/OTC']],
+    conf: 0.94,
+  },
+  {
+    id: 'stat', term: 'stat', cat: 'borrowing', sub: '拉丁语借词', field: 'clinical',
+    parts: [['stat', 'word', 'latin', '拉丁 statim（立即）的截短形式', 'Latin statim "immediately"']],
+    zh: '立即（给药）：医嘱中的 "stat" 表示需马上执行，如 "阿托品 0.5 mg stat"',
+    en: 'immediately',
+    rule: '整体借自拉丁副词 statim，英语中固定用作医嘱标记',
+    why: '已成英语医学行话中的固定语，不能拆成英文词素',
+    not: { conversion: '并非词性转换，而是整体借词' },
+    src: [['etymology', 'etymonline: stat', 'https://www.etymonline.com/word/stat']],
+    conf: 0.87,
+  },
+  {
+    id: 'bolus', term: 'bolus', cat: 'borrowing', sub: '希腊语借词', field: 'clinical',
+    parts: [['bolus', 'word', 'greek', '希腊 bolos（块、团）', 'Greek bolos "clod, lump"']],
+    zh: '推注/团注：一次快速注入较大剂量药液；与 infusion（缓慢输注）相对',
+    en: 'a single large rapid dose',
+    rule: '整体借自希腊语 bolos（团块），经晚期拉丁语进入医学英语',
+    why: '词形已是英语固定词，但无法拆成可解释的英语词素',
+    not: { derivation: '无可用词根词缀' },
+    src: [['etymology', 'etymonline: bolus', 'https://www.etymonline.com/word/bolus']],
+    conf: 0.86,
+  },
+  {
+    id: 'nutraceutical', term: 'nutraceutical', cat: 'blending', sub: '拼合混成词', field: 'clinical',
+    parts: [['nutra-', 'clipped', 'latin', 'nutrition 营养（截断）', 'nutrition (truncated)'], ['-ceutical', 'clipped', 'greek', 'pharmaceutical 药物（截断）', 'pharmaceutical (truncated)']],
+    zh: '营养保健品：兼具营养成分与药理作用的产品，介于食品与药品之间',
+    en: 'a food-derived product with medicinal benefit',
+    rule: 'nutrition 取 nutra- + pharmaceutical 取 -ceutical，两端都截断',
+    why: '两个来源词都有成分被截断，属拼合；与 cosmeceutical 同一构词模板',
+    not: { compounding: 'nutrition 与 pharmaceutical 均未完整保留' },
+    src: [['etymology', 'etymonline: nutraceutical', 'https://www.etymonline.com/word/nutraceutical']],
+    conf: 0.9,
+  },
+);
+
+</script>
+<script>
+window.PE = window.PE || {};
+(window.PE.DB = window.PE.DB || { cards: [], quiz: [] }).quiz.push(
+  {
+    id: 'q-deriv-1', cat: 'derivation',
+    q: 'hypoglycemia（低血糖）的构词方式是？',
+    opts: ['派生法：hypo- + glyc- + -emia 词缀叠加', '合成法：三个自由词并列', '拼合混成法：有成分被截断', '借词：整体来自拉丁语'],
+    ans: 0,
+    exp: 'hypo-（希腊前缀"低于"）+ glyc-（词根"糖"）+ -emia（后缀"血症"），三段都不是可独立使用的英语词，属词缀派生。注意 -emia 是名词后缀，不是自由词干。',
+  },
+  {
+    id: 'q-deriv-2', cat: 'derivation',
+    q: 'bioavailability 中的 bio- 在构词上属于？',
+    opts: ['前缀（prefix），不能独立成词', '自由词干（free word）', '截断成分（clipped form）', 'INN 词干（stem）'],
+    ans: 0,
+    exp: 'bio- 是希腊语 bios 来的前缀，必须附着在词干上（biology、biopsy），不能单独使用。这正是它与 compounding（两个自由词干并列）的分界。',
+  },
+  {
+    id: 'q-comp-1', cat: 'compounding',
+    q: 'first-pass effect（首过效应）的构词方式是？',
+    opts: ['合成法：first + pass + effect 三个自由词组合', '派生法：加 -effect 后缀', '拼合混成法：词段被截断', '缩略法：首字母缩写'],
+    ans: 0,
+    exp: 'first、pass、effect 三个词都能独立使用，且各自保留本义，属合成法。它的缩写形式（如 FPE）才会落入缩略法，但全称本身不是缩写。',
+  },
+  {
+    id: 'q-comp-2', cat: 'compounding',
+    q: '"therapeutic drug monitoring" 这一术语由几个自由词干构成？',
+    opts: ['3 个', '2 个', '4 个', '不算合成，是派生'],
+    ans: 0,
+    exp: 'therapeutic + drug + monitoring，三个词都可独立使用，属合成术语，缩写为 TDM。考试中常见"术语全称 vs 缩写"的记忆点：全称解释构词，缩写只记含义。',
+  },
+  {
+    id: 'q-abbr-1', cat: 'abbreviation',
+    q: '下列哪一组全部是处方拉丁缩写？',
+    opts: ['q.d.、p.o.、p.r.n.、b.i.d.', 'NSAID、OTC、SAR、SSRI', 'HPLC、GMP、AUC、IC50', 'ACE、ADR、CYP450、QSAR'],
+    ans: 0,
+    exp: 'q.d.（quaque die 每日）、p.o.（per os 口服）、p.r.n.（pro re nata 必要时）、b.i.d.（bis in die 每日两次）来自拉丁语，属处方拉丁缩写；其余三组是英文首字母缩写。两套体系来源不同，不能混讲。',
+  },
+  {
+    id: 'q-abbr-2', cat: 'abbreviation',
+    q: '为什么 q.d.（每日一次）被 JCAHO 列入"禁止使用缩写"清单？',
+    opts: ['手写时易与 q.i.d.（每日四次）混淆，可能导致过量给药', '它不是合法缩写', '它来自英文而非拉丁语', '它只能用于儿童'],
+    ans: 0,
+    exp: 'q.d. 与 q.i.d. 手写笔画极近，误读会造成 4 倍剂量差错，属典型用药安全陷阱，规范做法是写成 "daily"。这类知识比单纯背缩写更有临床价值。',
+  },
+  {
+    id: 'q-conv-1', cat: 'conversion',
+    q: '"to dose the patient"（给患者给药）中的 dose 属于哪种构词现象？',
+    opts: ['转化法：名词直接用作动词，词形不变', '派生法：加了动词后缀', '拼合混成法', 'INN 词干命名'],
+    ans: 0,
+    exp: 'dose 原本是名词（剂量），此处直接作动词用，拼写完全没有变化，属转化法（zero derivation）。同类还有 to syringe、to tablet。',
+  },
+  {
+    id: 'q-conv-2', cat: 'conversion',
+    q: 'generics（仿制药）里的 -s 属于？',
+    opts: ['屈折变化（复数标记），不是派生后缀', '派生后缀，构成新词', '拼合词的截断成分', '拉丁语词尾'],
+    ans: 0,
+    exp: '-s 只是复数屈折变化，不产生新词义；generic（形容词）→ generics（名词复数）的本质是词性转换（转化法），不能记成"加后缀派生"。这是构词分析里最容易失分的点。',
+  },
+  {
+    id: 'q-blend-1', cat: 'blending',
+    q: 'aspirin 这个词是怎么造出来的？',
+    opts: ['acetyl 取 a- + Spiraea（绣线菊属）取 spir- + 后缀 -in', '派生法：a- + spir- + -in 三个语素', '合成法：两个完整英语词并列', '缩略法：四个词首字母'],
+    ans: 0,
+    exp: '它是"乙酰水杨酸"的商品名缩合词：乙酰基（acetyl）与水杨酸来源植物 Spiraea 各取片段拼合，属拼合混成法。判断拼合的关键就是"有成分被截断"。',
+  },
+  {
+    id: 'q-blend-2', cat: 'blending',
+    q: 'cosmeceutical（药妆品）与 compounding（合成法）的关键区别是？',
+    opts: ['cosmetic 与 pharmaceutical 都被截断后才拼接', '它只有两个音节', '它来自拉丁语', '它不能拆解'],
+    ans: 0,
+    exp: 'cosmetic 只留 cosme-、pharmaceutical 只留 -ceutical，两端都被截断，符合 blending。若两个词完整保留（如 drug interaction），才是 compounding。',
+  },
+  {
+    id: 'q-borr-1', cat: 'borrowing',
+    q: 'placebo（安慰剂）的词源是？',
+    opts: ['拉丁语 placebo，意为"我将使人愉悦"', '希腊语 pharmakon（药）', '阿拉伯语 al-iksīr', '英语 place + bo 合成'],
+    ans: 0,
+    exp: 'placebo 整体借自拉丁语（placere"取悦"的第一人称将来时），因《圣经》拉丁译本而流传，17 世纪起用于医学。它不能按英语词素拆解——这正是"借词/命名来源"类存在的意义。',
+  },
+  {
+    id: 'q-borr-2', cat: 'borrowing',
+    q: 'syrup（糖浆）、elixir（醑剂）、alcohol（乙醇）共同来自哪种语言？',
+    opts: ['阿拉伯语', '希腊语', '古英语', '梵语'],
+    ans: 0,
+    exp: '三者分别来自阿拉伯语 sharāb（饮料）、al-iksīr（哲人石）、al-kuḥl（锑粉/蒸馏物），经中世纪拉丁语进入英语。药学词汇里这一组常被忽略，但正是"词源决定拼写"的典型例子。',
+  },
+  {
+    id: 'q-inn-1', cat: 'inn_stem',
+    q: '词尾 -sartan 表示哪一类药物？',
+    opts: ['血管紧张素Ⅱ受体拮抗剂（ARB）', 'ACE 抑制剂', 'β 受体阻滞剂', '质子泵抑制剂'],
+    ans: 0,
+    exp: '-sartan 是 WHO 登记的 INN 词干，代表 ARB（如 losartan、valsartan）。对应关系：-pril = ACEI，-olol = β 阻滞剂，-prazole = PPI，-statin = 他汀类。看词尾就能猜药类，是药学英语最省力的规律。',
+  },
+  {
+    id: 'q-inn-2', cat: 'inn_stem',
+    q: 'ampicillin 为什么被本工具归为"拼合混成法"而不是"INN 词干命名"？',
+    opts: ['整词是 amino/benzyl 片段与 penicillin 截短拼接；-cillin 虽是词干，但主构词方式是截断拼接', '因为 -cillin 不是 WHO 词干', '因为它不是药物', '因为它只有两个音节'],
+    ans: 0,
+    exp: '这是个"双重身份"的边界案例：-cillin 确实是 WHO 词干（表示青霉素类），但整词由氨基、苄基片段与 penicillin 的截短 -cillin 拼接而成，主构词机制是拼合。工具采用"先查词干、再判主干机制"的优先级并标注两者，避免非黑即白。',
+  },
+);
+
+</script>
+<script>
+
+/* ---------- 本地后端：整个 worker 在浏览器里跑 ---------- */
+(function () {
+  // 药学英语 AI 构词卡 —— Cloudflare Worker
+// 一个 Worker 同时承担：静态页面托管 + DeepSeek 代理 + KV 同步
+
+const CATS = ['derivation', 'compounding', 'abbreviation', 'conversion', 'blending', 'borrowing', 'inn_stem', 'uncertain'];
+const CAT_ZH = {
+  derivation: '派生法', compounding: '合成法', abbreviation: '缩略法', conversion: '转化法',
+  blending: '拼合混成法', borrowing: '借词/命名来源', inn_stem: 'INN 词干命名', uncertain: '待定',
+};
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET,POST,PUT,OPTIONS',
+  'access-control-allow-headers': 'content-type',
+};
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS },
+  });
+}
+
+/* ---------------- DeepSeek ---------------- */
+
+async function callDeepseek(env, body, timeoutMs = 45000) {
+  const key = env.DEEPSEEK_API_KEY;
+  if (!key) {
+    const e = new Error('missing_key');
+    e.status = 400;
+    e.detail = '服务端未配置 DEEPSEEK_API_KEY';
+    throw e;
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      body: JSON.stringify({ model: env.DEEPSEEK_MODEL || 'deepseek-flash', ...body }),
+      signal: ctrl.signal,
+    });
+    const text = await r.text();
+    if (!r.ok) {
+      const err = new Error(`deepseek_${r.status}`);
+      err.status = r.status === 401 ? 502 : 500;
+      err.detail = r.status === 401 ? 'API key 无效或已失效' : r.status === 402 ? '账户余额不足' : text.slice(0, 400);
+      throw err;
+    }
+    return JSON.parse(text);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const CLASSIFY_SYSTEM = `你是药学英语构词法专家，负责把一个药学英文术语拆成词素并归类。只输出 json。
+
+分类枚举（必须严格取其一）：
+derivation 派生法｜compounding 合成法｜abbreviation 缩略法｜conversion 转化法｜
+blending 拼合混成法｜borrowing 借词/命名来源｜inn_stem INN词干命名｜uncertain 待定
+
+判定优先级（1→8，先命中者为准）：
+1. inn_stem：词尾命中 WHO INN 词干表：-olol -pril -sartan -statin -prazole -mab -tinib -vir -cillin
+   -mycin -micin -floxacin -azepam -oxetine -gliptin -gliflozin -tide -vaptan -parin
+2. abbreviation：全大写首字母串（NSAID ATC ADR PPI SSRI），或处方拉丁缩写（q.d. b.i.d. t.i.d.
+   p.o. p.r.n. a.c. h.s. i.v. i.m.），或实验室/法规缩写（HPLC GMP GLP AUC Cmax）
+3. blending：至少一个成分被截断后拼接（nutraceutical = nutrition+pharmaceutical）
+4. derivation：词干 + 派生词缀，语义可由词素推导（hypoglycemia、nephrotoxicity）
+5. compounding：两个以上自由词干并列（blood pressure、first-pass effect）
+6. conversion：词形不变、词性改变（to dose、a topical、generics）
+7. borrowing：整体借自希腊/拉丁/阿拉伯语，或源自神话/人名/属名/误读（placebo、morphine、elixir、
+   aspirin、digitalis）
+8. uncertain：证据不足时必须选它，禁止硬猜
+
+硬性要求：
+- parts：逐段拆到可解释的最小单位，每段是 [形式, 类型, 语源, 中文义, 英文义]
+  类型取 prefix|root|suffix|combining|stem|word|clipped
+  语源取 greek|latin|arabic|english|hebrew|other
+- rule：一句话判定规则
+- why：说明为什么归入该类而不是相近的类
+- not：{类别: 排除理由}，至少一条，键必须来自上面的英文类别名
+- src：2~3 条，每条是 [kind, title, url]，kind 取 textbook|dictionary|etymology|who|pharmacopoeia|literature
+  url 必须是真实存在的网址；不确定就留空字符串，不要编造
+- conf：0~1 的置信度；小于 0.7 时 needsReview 必须为 true
+- 禁止编造 WHO 词干编号、页码、DOI
+
+输出必须是 json，结构严格如下（不要加注释）：
+{"term":"pharmacokinetics","cat":"derivation","sub":"Greek combining forms","field":"pharmacology",
+"parts":[["pharmaco-","combining","greek","药","drug"],["kinet-","root","greek","运动","movement"],["-ics","suffix","greek","学科","study of"]],
+"zh":"药代动力学：研究药物在体内的吸收、分布、代谢、排泄","en":"the study of the fate of a drug in the body",
+"rule":"词干 + 希腊语词根 + 学科后缀","why":"整体语义由词素推导，无截断、无自由词干并列",
+"not":{"compounding":"没有两个自由词干并列","blending":"没有成分被截断"},
+"src":[["textbook","医药学英语词汇快捷学习手册·第五章",""]],
+"conf":0.95,"needsReview":false}`;
+
+function normalizeCard(raw, term) {
+  const d = raw && typeof raw === 'object' ? raw : {};
+  const cat = CATS.includes(d.cat) ? d.cat : 'uncertain';
+  const parts = Array.isArray(d.parts) ? d.parts.filter((p) => Array.isArray(p) && p.length >= 5).slice(0, 12) : [];
+  const src = Array.isArray(d.src)
+    ? d.src.filter((s) => Array.isArray(s) && s.length >= 2).map((s) => [String(s[0] || 'dictionary'), String(s[1] || ''), String(s[2] || '')])
+    : [];
+  const not = d.not && typeof d.not === 'object' ? d.not : {};
+  const conf = Number.isFinite(Number(d.conf)) ? Math.max(0, Math.min(1, Number(d.conf))) : 0.5;
+  return {
+    id: String(d.term || term || '').toLowerCase().trim(),
+    term: String(d.term || term || ''),
+    cat,
+    sub: String(d.sub || ''),
+    field: String(d.field || 'general'),
+    parts,
+    zh: String(d.zh || ''),
+    en: String(d.en || ''),
+    rule: String(d.rule || ''),
+    why: String(d.why || ''),
+    not,
+    src,
+    conf,
+    needsReview: Boolean(d.needsReview) || conf < 0.7 || cat === 'uncertain',
+    provenance: 'ai',
+  };
+}
+
+async function handleClassify(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const term = String(body.term || '').trim();
+  if (!term) return json({ ok: false, error: 'empty_term' }, 400);
+  if (term.length > 120) return json({ ok: false, error: 'term_too_long' }, 400);
+
+  const shots = Array.isArray(body.fewShot) ? body.fewShot.slice(0, 5) : [];
+  const shotText = shots.length
+    ? '\n\n【用户已校对过的示例，可参考其判断尺度】\n' +
+      shots.map((c) => `- ${c.term} → ${c.cat}（${CAT_ZH[c.cat] || c.cat}）：${c.rule || ''}`).join('\n')
+    : '';
+
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const resp = await callDeepseek(env, {
+        messages: [
+          { role: 'system', content: CLASSIFY_SYSTEM },
+          { role: 'user', content: `术语：${term}${shotText}\n\n请只输出 json 对象。` },
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.2,
+        max_tokens: 1600,
+      });
+      const content = resp?.choices?.[0]?.message?.content || '';
+      if (!content.trim()) throw new Error('empty_content'); // 官方文档：JSON 模式可能返回空 content
+      const card = normalizeCard(JSON.parse(content), term);
+      return json({ ok: true, card, usage: resp.usage || null });
+    } catch (e) {
+      lastErr = e;
+      if (e.status === 400) break;
+    }
+  }
+  return json({ ok: false, error: lastErr?.message || 'classify_failed', detail: lastErr?.detail || '' }, lastErr?.status === 400 ? 400 : 502);
+}
+
+async function handleChat(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const msgs = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+  if (!msgs.length) return json({ ok: false, error: 'empty_messages' }, 400);
+  const ctx = body.card
+    ? `\n\n【当前打开的卡片】\n${JSON.stringify({ term: body.card.term, cat: body.card.cat, catZh: CAT_ZH[body.card.cat], parts: body.card.parts, zh: body.card.zh, rule: body.card.rule })}\n回答时请围绕这张卡片。`
+    : '';
+  const resp = await callDeepseek(env, {
+    messages: [
+      {
+        role: 'system',
+        content:
+          '你是药学英语学习助手。用中文回答，术语保留英文。回答要短：先给结论，再给 1~3 条要点。' +
+          '涉及构词判断时说明依据（词素/词干规则），涉及药物时给 INN 通用名。不要编造文献与页码。' +
+          '信息不确定就直说"不确定"。',
+      },
+      ...msgs,
+      ...(ctx ? [{ role: 'system', content: ctx }] : []),
+    ],
+    temperature: 0.6,
+    max_tokens: 1200,
+  });
+  const content = resp?.choices?.[0]?.message?.content || '';
+  return json({ ok: true, reply: content, usage: resp.usage || null });
+}
+
+/* ---------------- 同步（L2） ---------------- */
+
+const SYNC_RE = /^[A-Za-z0-9_-]{6,40}$/;
+
+function emptyState() {
+  return { v: 1, updatedAt: 0, cards: {}, edits: {}, corrections: {}, progress: {}, aiCache: {} };
+}
+
+function mergeById(a = {}, b = {}) {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) {
+    const ta = Number(out[k]?._t || 0);
+    const tb = Number(v?._t || 0);
+    if (!out[k] || tb >= ta) out[k] = v;
+  }
+  return out;
+}
+
+function mergeState(server, client) {
+  const s = { ...emptyState(), ...(server || {}) };
+  const c = client || {};
+  const merged = {
+    v: 1,
+    // 注意：这里不能用 Date.now()，否则每次合并出来的字符串都不同，
+    // 「内容未变就不写」的判断会永远失效，白白消耗每天 1000 次的 KV 写额度。
+    updatedAt: Math.max(Number(s.updatedAt || 0), Number(c.updatedAt || 0)),
+    cards: mergeById(s.cards, c.cards),
+    edits: mergeById(s.edits, c.edits),
+    aiCache: mergeById(s.aiCache, c.aiCache),
+    corrections: mergeById(s.corrections, c.corrections),
+    progress: (Number(c.progress?._t || 0) >= Number(s.progress?._t || 0) ? c.progress : s.progress) || {},
+  };
+  return merged;
+}
+
+async function handleSyncGet(url, env) {
+  const syncId = String(url.searchParams.get('syncId') || '');
+  if (!SYNC_RE.test(syncId)) return json({ ok: false, error: 'bad_sync_id' }, 400);
+  const raw = await env.SYNC.get(`sync:${syncId}`);
+  if (!raw) return json({ ok: true, state: emptyState(), fresh: true });
+  try {
+    return json({ ok: true, state: JSON.parse(raw), fresh: false });
+  } catch {
+    return json({ ok: false, error: 'corrupt_state' }, 500);
+  }
+}
+
+async function handleSyncPut(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const syncId = String(body.syncId || '');
+  if (!SYNC_RE.test(syncId)) return json({ ok: false, error: 'bad_sync_id' }, 400);
+  if (!body.state || typeof body.state !== 'object') return json({ ok: false, error: 'bad_state' }, 400);
+
+  const key = `sync:${syncId}`;
+  const raw = await env.SYNC.get(key);
+  let server = null;
+  if (raw) {
+    try { server = JSON.parse(raw); } catch { server = null; }
+  }
+  const merged = mergeState(server, body.state);
+
+  // 内容没变就不写，省 KV 写额度（免费版每天 1000 次）
+  const nextStr = JSON.stringify(merged);
+  if (raw && nextStr === raw) return json({ ok: true, state: server, unchanged: true });
+
+  merged.updatedAt = Date.now();
+  await env.SYNC.put(key, JSON.stringify(merged));
+  return json({ ok: true, state: merged, unchanged: false });
+}
+
+/* ---------------- 静态资源 ---------------- */
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
+
+function mimeOf(path) {
+  const i = path.lastIndexOf('.');
+  return i < 0 ? 'application/octet-stream' : MIME[path.slice(i)] || 'application/octet-stream';
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// 生产部署时静态文件被内联进 globalThis.__STATIC__，所以不需要 assets 绑定。
+// 本地 wrangler dev 时仍可用 [assets] 目录。
+async function serveStatic(request, env) {
+  if (env.ASSETS) return env.ASSETS.fetch(request);
+  const map = globalThis.__STATIC__;
+  if (!map) return new Response('static assets not bundled', { status: 500 });
+
+  const url = new URL(request.url);
+  let path = url.pathname === '/' ? '/index.html' : url.pathname;
+  let entry = map[path];
+  let resolved = path;
+  if (!entry) {
+    // 目录 → index.html；未知路径回退到首页（PWA 单页行为）
+    resolved = path.replace(/\/$/, '') + '/index.html';
+    entry = map[resolved] || map['/index.html'];
+    if (!entry) return new Response('not found', { status: 404 });
+    if (!map[resolved]) resolved = '/index.html';
+  }
+  const body = b64ToBytes(entry.b);
+  const isHtml = resolved.endsWith('.html');
+  return new Response(body, {
+    headers: {
+      'content-type': entry.t || mimeOf(resolved),
+      'cache-control': isHtml ? 'no-cache' : 'public, max-age=3600',
+      'content-length': String(body.length),
+    },
+  });
+}
+
+/* ---------------- 入口 ---------------- */
+
+var __worker = {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+
+    if (url.pathname.startsWith('/api/')) {
+      try {
+        if (url.pathname === '/api/health') {
+          return json({
+            ok: true,
+            hasKey: Boolean(env.DEEPSEEK_API_KEY),
+            hasKV: Boolean(env.SYNC),
+            model: env.DEEPSEEK_MODEL || 'deepseek-flash',
+            time: new Date().toISOString(),
+          });
+        }
+        if (url.pathname === '/api/classify' && request.method === 'POST') return await handleClassify(request, env);
+        if (url.pathname === '/api/chat' && request.method === 'POST') return await handleChat(request, env);
+        if (url.pathname === '/api/sync' && request.method === 'GET') return await handleSyncGet(url, env);
+        if (url.pathname === '/api/sync' && request.method === 'PUT') return await handleSyncPut(request, env);
+        return json({ ok: false, error: 'not_found' }, 404);
+      } catch (e) {
+        return json({ ok: false, error: e?.message || 'server_error', detail: e?.detail || '' }, e?.status || 500);
+      }
+    }
+
+    // 其余全部交给静态资源（本地用 assets 绑定，线上用内联 STATIC 映射）
+    return serveStatic(request, env);
+  },
+};
+
+
+  var store = {
+    get: function (k) {
+      try { return localStorage.getItem('pe.kv:' + k); } catch (e) { return null; }
+    },
+    put: function (k, v) {
+      try { localStorage.setItem('pe.kv:' + k, v); } catch (e) {}
+    }
+  };
+
+  window.__LOCAL_BACKEND__ = {
+    fetch: function (path, init) {
+      init = init || {};
+      var key = '';
+      try { key = localStorage.getItem('pe.dskey') || ''; } catch (e) {}
+      var method = init.method || 'GET';
+      var req = new Request('https://local' + path, {
+        method: method,
+        headers: init.headers || {},
+        body: method === 'GET' || method === 'HEAD' ? undefined : init.body
+      });
+      return __worker.fetch(req, { SYNC: store, DEEPSEEK_API_KEY: key, DEEPSEEK_MODEL: 'deepseek-flash' });
+    }
+  };
+})();
+
+</script>
+<script>
+/* 药学英语构词卡 —— 公共库 */
+(function () {
+  const PE = (window.PE = window.PE || {});
+  PE.DB = PE.DB || { cards: [], quiz: [] };
+
+  PE.CAT_ORDER = ['derivation', 'compounding', 'abbreviation', 'conversion', 'blending', 'borrowing', 'inn_stem', 'uncertain'];
+  PE.CAT_ZH = {
+    derivation: '派生法',
+    compounding: '合成法',
+    abbreviation: '缩略法',
+    conversion: '转化法',
+    blending: '拼合混成法',
+    borrowing: '借词/命名来源',
+    inn_stem: 'INN 词干命名',
+    uncertain: '待定',
+  };
+  PE.FIELD_ZH = {
+    pharmacology: '药理学',
+    pharmaceutics: '药剂学',
+    medchem: '药物化学',
+    clinical: '临床药学',
+    general: '通用',
+  };
+
+  /* ---------- 小工具 ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  PE.$ = $;
+  PE.$$ = $$;
+
+  PE.esc = (s) =>
+    String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  PE.uid = (n = 8) => {
+    const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
+    let s = '';
+    for (let i = 0; i < n; i++) s += abc[Math.floor(Math.random() * abc.length)];
+    return s;
+  };
+
+  PE.fmtTime = (ts) => {
+    if (!ts) return '—';
+    const d = new Date(Number(ts));
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  };
+
+  PE.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /* ---------- 本地状态 ---------- */
+  const LS_STATE = 'pe.state.v1';
+  const LS_SYNCID = 'pe.syncid.v1';
+
+  const emptyState = () => ({ v: 1, updatedAt: 0, cards: {}, edits: {}, corrections: {}, progress: {}, aiCache: {} });
+
+  function readState() {
+    try {
+      const raw = localStorage.getItem(LS_STATE);
+      if (!raw) return emptyState();
+      const s = JSON.parse(raw);
+      return Object.assign(emptyState(), s);
+    } catch {
+      return emptyState();
+    }
+  }
+
+  let state = readState();
+  let saveTimer = null;
+
+  function persist() {
+    try {
+      localStorage.setItem(LS_STATE, JSON.stringify(state));
+    } catch (e) {
+      PE.fatalStorage = true;
+    }
+  }
+
+  PE.state = () => state;
+  PE.save = (immediate) => {
+    state.updatedAt = Date.now();
+    if (immediate) return persist();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persist, 200);
+    return null;
+  };
+
+  PE.setProgress = (answers) => {
+    state.progress = { _t: Date.now(), answers };
+    PE.save(true);
+  };
+
+  /* ---------- 卡片解析：内置 + 覆盖 + 自建 + AI 缓存 ---------- */
+  const builtinById = new Map();
+  PE.indexBuiltin = () => {
+    builtinById.clear();
+    for (const c of PE.DB.cards) builtinById.set(c.id, c);
+  };
+
+  PE.allCards = () => {
+    const out = new Map();
+    for (const c of PE.DB.cards) out.set(c.id, { ...c, provenance: 'builtin' });
+    for (const [id, c] of Object.entries(state.aiCache || {})) {
+      if (!out.has(id)) out.set(id, { ...c, provenance: 'ai', _t: c._t });
+    }
+    for (const [id, c] of Object.entries(state.cards || {})) {
+      out.set(id, { ...c, provenance: 'user', _t: c._t });
+    }
+    for (const [id, e] of Object.entries(state.edits || {})) {
+      const base = out.get(id);
+      if (base && e && e.fields) out.set(id, { ...base, ...e.fields, edited: true, _t: e._t });
+    }
+    return out;
+  };
+
+  PE.getCard = (id) => PE.allCards().get(id) || null;
+
+  /* ---------- 修正记录 ---------- */
+  PE.applyEdit = (cardId, field, value, reason) => {
+    const card = PE.getCard(cardId);
+    if (!card) return null;
+    const before = Array.isArray(card[field]) ? JSON.stringify(card[field]) : card[field];
+    const e = state.edits[cardId] || { _t: 0, fields: {} };
+    e.fields[field] = value;
+    e._t = Date.now();
+    state.edits[cardId] = e;
+
+    const recId = `${cardId}:${field}:${e._t}`;
+    state.corrections[recId] = {
+      _t: e._t,
+      at: e._t,
+      target: cardId,
+      term: card.term,
+      field,
+      from: String(before == null ? '' : before).slice(0, 300),
+      to: String(Array.isArray(value) ? JSON.stringify(value) : value).slice(0, 300),
+      reason: String(reason || '').slice(0, 200),
+      by: 'user',
+    };
+    PE.save(true);
+    return state.corrections[recId];
+  };
+
+  PE.corrections = () => Object.values(state.corrections || {}).sort((a, b) => b.at - a.at);
+
+  PE.clearCorrections = () => {
+    state.corrections = {};
+    state.edits = {};
+    PE.save(true);
+  };
+
+  /* ---------- 已校对卡片（给 AI 当 few-shot） ---------- */
+  PE.verifiedExamples = () => {
+    const ids = new Set(Object.keys(state.edits || {}));
+    const out = [];
+    for (const id of ids) {
+      const c = PE.getCard(id);
+      if (c) out.push({ term: c.term, cat: c.cat, rule: c.rule || '' });
+    }
+    return out.slice(0, 5);
+  };
+
+  /* ---------- 合并（与 Worker 端逻辑一致） ---------- */
+  function mergeById(a = {}, b = {}) {
+    const out = { ...a };
+    for (const [k, v] of Object.entries(b)) {
+      const ta = Number(out[k]?._t || 0);
+      const tb = Number(v?._t || 0);
+      if (!out[k] || tb >= ta) out[k] = v;
+    }
+    return out;
+  }
+  function mergeState(server, client) {
+    const s = { ...emptyState(), ...(server || {}) };
+    const c = client || {};
+    return {
+      v: 1,
+      updatedAt: Math.max(Number(s.updatedAt || 0), Number(c.updatedAt || 0)),
+      cards: mergeById(s.cards, c.cards),
+      edits: mergeById(s.edits, c.edits),
+      aiCache: mergeById(s.aiCache, c.aiCache),
+      corrections: mergeById(s.corrections, c.corrections),
+      progress: Number(c.progress?._t || 0) >= Number(s.progress?._t || 0) ? c.progress || {} : s.progress || {},
+    };
+  }
+
+  /* ---------- 同步 ---------- */
+  PE.syncId = () => {
+    let id = '';
+    try { id = localStorage.getItem(LS_SYNCID) || ''; } catch {}
+    if (!id) {
+      id = PE.uid(10);
+      try { localStorage.setItem(LS_SYNCID, id); } catch {}
+    }
+    return id;
+  };
+  PE.rotateSyncId = () => {
+    const id = PE.uid(10);
+    try { localStorage.setItem(LS_SYNCID, id); } catch {}
+    return id;
+  };
+
+  /* ---------- GitHub Gist 同步（不需要任何服务器） ---------- */
+  const GH_TOKEN = 'pe.gh.token';
+  const GH_GIST = 'pe.gh.gist';
+  const GH_FILE = 'pe-state.json';
+
+  const gh = {
+    token: () => { try { return localStorage.getItem(GH_TOKEN) || ''; } catch { return ''; } },
+    gist: () => { try { return localStorage.getItem(GH_GIST) || ''; } catch { return ''; } },
+    setToken: (v) => { try { v ? localStorage.setItem(GH_TOKEN, v) : localStorage.removeItem(GH_TOKEN); } catch {} },
+    setGist: (v) => { try { v ? localStorage.setItem(GH_GIST, v) : localStorage.removeItem(GH_GIST); } catch {} },
+    ready: () => Boolean(gh.token()),
+  };
+  PE.gh = gh;
+
+  function ghHeaders() {
+    return {
+      authorization: `Bearer ${gh.token()}`,
+      accept: 'application/vnd.github+json',
+      'x-github-api-version': '2022-11-28',
+      'content-type': 'application/json',
+    };
+  }
+
+  async function ghCall(path, init = {}) {
+    const res = await fetch('https://api.github.com' + path, {
+      ...init,
+      headers: { ...ghHeaders(), ...(init.headers || {}) },
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+    if (!res.ok) {
+      const err = new Error((data && data.message) || `github_${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function ghPullState(gistId) {
+    if (!gistId) return null;
+    const g = await ghCall(`/gists/${gistId}`);
+    const file = g.files && g.files[GH_FILE];
+    if (!file) return null;
+    let content = file.content;
+    if (file.truncated && file.raw_url) {
+      const r = await fetch(file.raw_url);
+      content = await r.text();
+    }
+    try { return JSON.parse(content); } catch { return null; }
+  }
+
+  let ghSyncing = false;
+  async function ghSync() {
+    if (ghSyncing) return { ok: false, error: 'busy' };
+    ghSyncing = true;
+    try {
+      const id = gh.gist();
+      let remote = null;
+      if (id) {
+        try { remote = await ghPullState(id); }
+        catch (e) { if (e.status !== 404) throw e; } // 404 → 当作不存在，走重建
+      }
+
+      const merged = mergeState(remote || emptyState(), state);
+      const mergedStr = JSON.stringify(merged);
+
+      // 内容没变就不写，省 GitHub 的写入次数
+      if (id && remote && mergedStr === JSON.stringify(remote)) {
+        state = Object.assign(emptyState(), remote);
+        state.lastSyncAt = Date.now();
+        persist();
+        return { ok: true, state, unchanged: true, gist: id };
+      }
+
+      merged.updatedAt = Date.now();
+      const content = JSON.stringify(merged);
+
+      if (!id) {
+        const created = await ghCall('/gists', {
+          method: 'POST',
+          body: JSON.stringify({
+            description: '药学英语构词卡 · 同步数据（请勿删除）',
+            public: false,
+            files: { [GH_FILE]: { content } },
+          }),
+        });
+        gh.setGist(created.id);
+      } else {
+        await ghCall(`/gists/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ files: { [GH_FILE]: { content } } }),
+        });
+      }
+
+      state = Object.assign(emptyState(), merged);
+      state.lastSyncAt = Date.now();
+      persist();
+      return { ok: true, state, gist: gh.gist() };
+    } finally {
+      ghSyncing = false;
+    }
+  }
+
+  let syncing = false;
+  PE.syncNow = async (opts = {}) => {
+    if (syncing) return { ok: false, error: 'busy' };
+    syncing = true;
+    const dot = $('#syncDot');
+    if (dot) dot.className = 'dot busy';
+    try {
+      // 配了 GitHub token 就优先走 Gist 同步
+      if (gh.ready()) {
+        const r = await ghSync();
+        if (!r.ok) throw new Error(r.error);
+        if (dot) dot.className = 'dot ok';
+        if (opts.notify && PE.onSync) PE.onSync(true);
+        return r;
+      }
+
+      const syncId = PE.syncId();
+      const r = await callBackend(`/api/sync?syncId=${encodeURIComponent(syncId)}`, { cache: 'no-store' });
+      const pulled = await r.json();
+      if (!pulled.ok) throw new Error(pulled.error || 'pull_failed');
+      state = mergeState(pulled.state, state);
+
+      const put = await callBackend('/api/sync', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ syncId, state }),
+      });
+      const pushed = await put.json();
+      if (!pushed.ok) throw new Error(pushed.error || 'push_failed');
+      state = Object.assign(emptyState(), pushed.state);
+      state.lastSyncAt = Date.now();
+      persist();
+      if (dot) dot.className = 'dot ok';
+      if (opts.notify && PE.onSync) PE.onSync(true);
+      return { ok: true, state };
+    } catch (e) {
+      if (dot) dot.className = 'dot err';
+      if (opts.notify && PE.onSync) PE.onSync(false, e);
+      return { ok: false, error: String(e.message || e) };
+    } finally {
+      syncing = false;
+    }
+  };
+
+  let syncTimer = null;
+  PE.scheduleSync = () => {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => PE.syncNow({ notify: true }), 30000);
+  };
+
+  /* ---------- API ---------- */
+  // 三种后端，按优先级：
+  // 1) window.__LOCAL_BACKEND__（单文件版：整个 worker 跑在浏览器里，数据存 localStorage）
+  // 2) window.PE_API_BASE（页面与 API 不同域名时）
+  // 3) 同源 /api（云端部署）
+  const API_BASE = String(window.PE_API_BASE || '').replace(/\/+$/, '');
+  const localBackend = () => window.__LOCAL_BACKEND__ || null;
+
+  PE.localKey = () => {
+    try { return localStorage.getItem('pe.dskey') || ''; } catch { return ''; }
+  };
+  PE.setLocalKey = (k) => {
+    try {
+      if (k) localStorage.setItem('pe.dskey', k);
+      else localStorage.removeItem('pe.dskey');
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  async function callBackend(path, init) {
+    const lb = localBackend();
+    if (lb && !API_BASE) return lb.fetch(path, init);
+    return fetch(API_BASE + path, init);
+  }
+
+  async function api(path, body, method = 'POST', timeout = 50000) {
+    const r = await callBackend(path, {
+      method,
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout ? AbortSignal.timeout(timeout) : undefined,
+    });
+    const data = await r.json().catch(() => ({ ok: false, error: 'bad_json' }));
+    if (!r.ok || data.ok === false) {
+      const err = new Error(data.error || `http_${r.status}`);
+      err.detail = data.detail || '';
+      err.status = r.status;
+      throw err;
+    }
+    return data;
+  }
+
+  PE.api = {
+    health: () => api('/api/health', null, 'GET', 10000),
+    classify: (term) => api('/api/classify', { term, fewShot: PE.verifiedExamples() }),
+    chat: (messages, card) => api('/api/chat', { messages, card }),
+  };
+
+  /* ---------- AI 卡片入库 ---------- */
+  PE.cacheAiCard = (card) => {
+    state.aiCache[card.id] = { ...card, _t: Date.now() };
+    PE.save(true);
+    PE.scheduleSync();
+    return card;
+  };
+
+  /* ---------- 导入导出 ---------- */
+  PE.exportData = () => {
+    const payload = { kind: 'pharm-english', v: 1, exportedAt: Date.now(), state };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `pharm-english-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  PE.importData = (text) => {
+    const data = JSON.parse(text);
+    const incoming = data.state || data;
+    state = mergeState(state, incoming);
+    PE.save(true);
+    PE.scheduleSync();
+    return state;
+  };
+})();
+
+</script>
+<script>
+/* 药学英语构词卡 —— 页面逻辑 */
+(function () {
+  const { $, $$, esc } = PE;
+
+  const state = {
+    filter: 'all',
+    searchTerm: '',
+    chat: [],
+    health: null,
+    toastTimer: null,
+  };
+
+  const FIELD_ZH = PE.FIELD_ZH;
+
+  /* ---------- 小工具 ---------- */
+  function toast(msg, kind) {
+    let el = $('#peToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'peToast';
+      Object.assign(el.style, {
+        position: 'fixed', left: '50%', bottom: 'calc(76px + env(safe-area-inset-bottom))',
+        transform: 'translateX(-50%)', background: '#1a2421', color: '#fff',
+        padding: '10px 16px', borderRadius: '12px', fontSize: '14px', zIndex: 90,
+        maxWidth: '86vw', textAlign: 'center', transition: 'opacity .2s', pointerEvents: 'none',
+        boxShadow: '0 8px 24px rgba(0,0,0,.2)',
+      });
+      document.body.appendChild(el);
+    }
+    if (kind === 'bad') el.style.background = '#b91c1c';
+    else if (kind === 'ok') el.style.background = '#15803d';
+    else el.style.background = '#1a2421';
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+  }
+
+  function catTag(cat) {
+    return `<span class="tag">${esc(PE.CAT_ZH[cat] || cat)}</span>`;
+  }
+
+  function provTag(card) {
+    if (card.provenance === 'user') return '<span class="tag tag-user">自建</span>';
+    if (card.edited) return '<span class="tag tag-ok">已校</span>';
+    if (card.provenance === 'ai') return '<span class="tag tag-ai">AI</span>';
+    return '';
+  }
+
+  /* ---------- 筛选条 ---------- */
+  function renderFilters() {
+    const cards = [...PE.allCards().values()];
+    const counts = { all: cards.length };
+    for (const c of cards) counts[c.cat] = (counts[c.cat] || 0) + 1;
+
+    const bar = $('#filterBar');
+    const items = [['all', '全部']].concat(PE.CAT_ORDER.filter((c) => counts[c]).map((c) => [c, PE.CAT_ZH[c]]));
+    bar.innerHTML = items
+      .map(([k, label]) => {
+        const n = counts[k] || 0;
+        return `<button class="chip" data-cat="${k}" aria-pressed="${state.filter === k}">${esc(label)}<span class="n">${n}</span></button>`;
+      })
+      .join('');
+  }
+
+  /* ---------- 卡片 ---------- */
+  function cardHtml(card) {
+    const parts = (card.parts || [])
+      .map((p) => {
+        const [form, type, origin, zh, en] = p;
+        const cls = /prefix|suffix|affix/.test(type) ? 'affix' : type === 'root' ? 'root' : '';
+        const title = `${origin || ''} ${en || ''}`.trim();
+        return `<span class="part ${cls}" title="${esc(title)}"><b>${esc(form)}</b> ${esc(zh || '')}</span>`;
+      })
+      .join('');
+    const sub = [FIELD_ZH[card.field] || '', card.sub || ''].filter(Boolean).join(' · ');
+    return `<button class="card" data-open="${esc(card.id)}">
+      <div class="card-top">
+        <div style="min-width:0">
+          <div class="card-term">${esc(card.term)}</div>
+          <div class="card-sub">${esc(sub)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+          ${catTag(card.cat)}${provTag(card)}
+        </div>
+      </div>
+      <div class="card-parts">${parts || '<span class="part">（暂无拆解）</span>'}</div>
+      <div class="card-zh">${esc(card.zh || '')}</div>
+    </button>`;
+  }
+
+  function renderGrid() {
+    const all = [...PE.allCards().values()];
+    let list = all;
+    if (state.filter !== 'all') list = list.filter((c) => c.cat === state.filter);
+    if (state.searchTerm) {
+      const t = state.searchTerm.toLowerCase();
+      list = list.filter((c) => c.term.toLowerCase().includes(t) || (c.zh || '').includes(state.searchTerm));
+    }
+    list.sort((a, b) => a.term.localeCompare(b.term));
+
+    $('#cardGrid').innerHTML = list.map(cardHtml).join('');
+    $('#emptyState').hidden = list.length > 0;
+    const hint = state.searchTerm
+      ? `「${esc(state.searchTerm)}」的结果：${list.length} 条`
+      : `共 ${all.length} 张卡片 · 点卡片看分类依据`;
+    $('#cardsHint').innerHTML = hint;
+  }
+
+  /* ---------- 卡片详情抽屉 ---------- */
+  function partRows(parts) {
+    if (!parts || !parts.length) return '<p class="muted small">这条没有词素拆解。</p>';
+    return parts
+      .map((p) => {
+        const [form, type, origin, zh, en] = p;
+        return `<div class="kv"><span><b>${esc(form)}</b> <span class="muted small">${esc(type)} · ${esc(origin)}</span></span><span>${esc(zh || '')} <span class="muted small">${esc(en || '')}</span></span></div>`;
+      })
+      .join('');
+  }
+
+  function srcList(src) {
+    if (!src || !src.length) return '<p class="muted small">暂无出处。可以点下方「提出修正」补一条。</p>';
+    return `<ul class="src-list">${src
+      .map(([kind, title, url]) => {
+        const link = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : '<span class="muted small">（无链接）</span>';
+        return `<li><span class="kind">${esc(kind)}</span><b>${esc(title)}</b><br>${link}</li>`;
+      })
+      .join('')}</ul>`;
+  }
+
+  function confBar(conf) {
+    const pct = Math.round((Number(conf) || 0) * 100);
+    const color = pct >= 85 ? 'var(--brand)' : pct >= 70 ? '#b45309' : '#b91c1c';
+    return `<div class="conf"><span>置信度 ${pct}%</span><div class="conf-bar"><i style="width:${pct}%;background:${color}"></i></div></div>`;
+  }
+
+  function openDrawer(cardId) {
+    const card = PE.getCard(cardId);
+    if (!card) return toast('没找到这张卡', 'bad');
+    $('#drawerTitle').textContent = card.term;
+    const nots = Object.entries(card.not || {})
+      .map(([k, v]) => `<li><b>不是${esc(PE.CAT_ZH[k] || k)}</b>：${esc(v)}</li>`)
+      .join('');
+    const catOpts = PE.CAT_ORDER.map((c) => `<option value="${c}" ${c === card.cat ? 'selected' : ''}>${esc(PE.CAT_ZH[c])}</option>`).join('');
+
+    $('#drawerBody').innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        ${catTag(card.cat)} ${provTag(card)}
+        <span class="tag" style="background:#f1f5f4;color:var(--ink-2)">${esc(FIELD_ZH[card.field] || card.field || '')}</span>
+      </div>
+      <h4>成分拆解</h4>
+      ${partRows(card.parts)}
+      <h4>释义</h4>
+      <p style="margin:0;font-size:15px">${esc(card.zh || '')}</p>
+      ${card.en ? `<p class="muted" style="margin:4px 0 0;font-size:13.5px">${esc(card.en)}</p>` : ''}
+      <h4>分类依据</h4>
+      <div class="basis-block">
+        <p style="margin:0 0 6px"><b>判定规则</b>：${esc(card.rule || '—')}</p>
+        <p style="margin:0"><b>为什么是这一类</b>：${esc(card.why || '—')}</p>
+        ${nots ? `<ul class="not-list">${nots}</ul>` : ''}
+      </div>
+      <div style="margin-top:10px">${confBar(card.conf)}</div>
+      <h4>出处与链接</h4>
+      ${srcList(card.src)}
+      <h4>提出修正</h4>
+      <div class="basis-block">
+        <p class="muted small" style="margin:0 0 8px">改了会立即生效，并记入「修正记录」。AI 下次遇到同类词会参考你的判断。</p>
+        <label class="small">构词类型
+          <select id="fixCat" style="width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:16px">${catOpts}</select>
+        </label>
+        <label class="small" style="display:block;margin:8px 0">释义
+          <input id="fixZh" value="${esc(card.zh || '')}" style="width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:16px" />
+        </label>
+        <label class="small" style="display:block;margin:8px 0">理由（会显示在修正记录里）
+          <input id="fixReason" placeholder="例如：这是 WHO 词干，不是普通后缀" style="width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:16px" />
+        </label>
+        <button class="btn-primary small" id="fixSubmit">提交修正</button>
+      </div>`;
+
+    $('#fixSubmit').addEventListener('click', () => {
+      const cat = $('#fixCat').value;
+      const zh = $('#fixZh').value.trim();
+      const reason = $('#fixReason').value.trim();
+      if (cat !== card.cat) PE.applyEdit(card.id, 'cat', cat, reason || '人工改分类');
+      if (zh && zh !== card.zh) PE.applyEdit(card.id, 'zh', zh, reason || '人工改释义');
+      PE.scheduleSync();
+      toast('已记录修正', 'ok');
+      openDrawer(card.id);
+      renderFilters();
+      renderGrid();
+    });
+
+    $('#drawer').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawers() {
+    $('#drawer').hidden = true;
+    $('#aiPanel').hidden = true;
+    $('#addSheet').hidden = true;
+    $('#settingsSheet').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- 自测 ---------- */
+  function answers() {
+    return (PE.state().progress && PE.state().progress.answers) || {};
+  }
+
+  function renderQuiz() {
+    const qs = PE.DB.quiz;
+    const ans = answers();
+    $('#quizCount').textContent = qs.length;
+    const done = Object.keys(ans).length;
+
+    $('#quizList').innerHTML = qs
+      .map((q, qi) => {
+        const picked = ans[q.id];
+        const answered = picked !== undefined && picked !== null;
+        const opts = q.opts
+          .map((o, oi) => {
+            let cls = 'opt';
+            if (answered) {
+              if (oi === q.ans) cls += ' correct';
+              else if (oi === picked) cls += ' wrong';
+              else cls += ' dim';
+            }
+            return `<button class="${cls}" data-q="${q.id}" data-o="${oi}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + oi)}. ${esc(o)}</button>`;
+          })
+          .join('');
+        const exp = answered ? `<div class="exp"><b>${picked === q.ans ? '✓ 正确' : '✗ 再看一下'}</b>　${esc(q.exp)}</div>` : '';
+        return `<div class="q">
+          <div class="q-stem">${qi + 1}. ${esc(q.q)} <span class="q-cat">[${esc(PE.CAT_ZH[q.cat] || q.cat)}]</span></div>
+          ${opts}${exp}
+        </div>`;
+      })
+      .join('');
+
+    const ok = qs.filter((q) => ans[q.id] === q.ans).length;
+    $('#quizScore').textContent = `已答 ${done} / ${qs.length} · 答对 ${ok}`;
+
+    if (done === qs.length && qs.length > 0) {
+      const byCat = {};
+      for (const q of qs) {
+        byCat[q.cat] = byCat[q.cat] || { ok: 0, n: 0 };
+        byCat[q.cat].n++;
+        if (ans[q.id] === q.ans) byCat[q.cat].ok++;
+      }
+      const lines = Object.entries(byCat)
+        .map(([c, v]) => `<span>${esc(PE.CAT_ZH[c] || c)}<b>${v.ok} / ${v.n}</b></span>`)
+        .join('');
+      const pct = Math.round((ok / qs.length) * 100);
+      const wrong = qs.filter((q) => ans[q.id] !== q.ans);
+      $('#quizResult').hidden = false;
+      $('#quizResult').innerHTML = `
+        <div class="big">${ok} / ${qs.length} · ${pct}%</div>
+        <div class="cat-lines">${lines}</div>
+        ${wrong.length ? `<p class="small muted" style="margin:0">错 ${wrong.length} 题：${wrong.map((q) => esc(PE.CAT_ZH[q.cat] || q.cat)).join('、')}</p>` : '<p class="small muted" style="margin:0">全对。可以去做「输词查构词」了。</p>'}`;
+    } else {
+      $('#quizResult').hidden = true;
+    }
+  }
+
+  function answerQuestion(qid, oi) {
+    const ans = { ...answers() };
+    if (ans[qid] !== undefined) return;
+    ans[qid] = oi;
+    PE.setProgress(ans);
+    PE.scheduleSync();
+    renderQuiz();
+    const q = PE.DB.quiz.find((x) => x.id === qid);
+    if (q && oi !== q.ans) toast('答错了，解析已展开', 'bad');
+    else if (q) toast('答对', 'ok');
+  }
+
+  /* ---------- 修正记录 ---------- */
+  function renderLog() {
+    const rows = PE.corrections();
+    if (!rows.length) {
+      $('#logTableWrap').innerHTML = '<div class="log-empty">还没有记录。去卡片里点「提出修正」，这里就会自动记下 AI 初稿与你的更正。</div>';
+      return;
+    }
+    const table = `<div class="log-scroll"><table class="log-table">
+      <thead><tr><th>时间</th><th>对象</th><th>字段</th><th>AI 初稿</th><th>你改成</th><th>理由</th></tr></thead>
+      <tbody>${rows
+        .map(
+          (r) => `<tr>
+            <td class="muted" style="white-space:nowrap">${esc(PE.fmtTime(r.at))}</td>
+            <td><b>${esc(r.term || r.target)}</b></td>
+            <td>${esc(r.field === 'cat' ? '构词类型' : r.field === 'zh' ? '释义' : r.field)}</td>
+            <td class="before">${esc(r.from || '（空）')}</td>
+            <td class="after">${esc(r.to || '（空）')}</td>
+            <td class="muted">${esc(r.reason || '—')}</td>
+          </tr>`
+        )
+        .join('')}</tbody></table></div>
+      <p class="muted small" style="margin-top:10px">共 ${rows.length} 条。这些修改已直接作用于卡片；导出 JSON 可备份或换设备导入。</p>`;
+    $('#logTableWrap').innerHTML = table;
+  }
+
+  function showView(v) {
+    const isLog = v === 'log';
+    $('#cardsView').hidden = isLog;
+    $('#logView').hidden = !isLog;
+    $('#filterBar').hidden = isLog;
+    $('#pageTitle').textContent = isLog ? '修正记录' : '药学英语构词卡';
+    $('#tabCards').classList.toggle('active', !isLog);
+    $('#tabLog').classList.toggle('active', isLog);
+    if (isLog) renderLog();
+  }
+
+  /* ---------- AI ---------- */
+  async function aiClassify(term, opts = {}) {
+    toast('正在让 AI 拆词…');
+    try {
+      const data = await PE.api.classify(term);
+      const card = PE.cacheAiCard(data.card);
+      renderFilters();
+      renderGrid();
+      if (opts.open !== false) openDrawer(card.id);
+      if (card.needsReview) toast('AI 结果置信度偏低，建议核对依据', 'bad');
+      else toast('已生成卡片', 'ok');
+      return card;
+    } catch (e) {
+      const msg = /missing_key/.test(e.message) ? '服务端还没配置 API key' : e.message === 'deepseek_401' || e.status === 502 ? 'API key 无效' : 'AI 暂时不可用';
+      toast(`${msg}：${e.detail || e.message}`, 'bad');
+      $('#cardsHint').innerHTML = `<span style="color:var(--bad)">${esc(msg)}</span> · 可以先手动添加卡片`;
+      return null;
+    }
+  }
+
+  function addMsg(role, text) {
+    state.chat.push({ role, text });
+    renderChat();
+  }
+
+  function renderChat() {
+    $('#chatLog').innerHTML = state.chat
+      .map((m) => `<div class="msg ${m.role === 'user' ? 'user' : m.role === 'sys' ? 'sys' : 'ai'}">${esc(m.text)}</div>`)
+      .join('');
+    $('#chatLog').scrollTop = $('#chatLog').scrollHeight;
+  }
+
+  async function sendChat(text) {
+    if (!text.trim()) return;
+    addMsg('user', text);
+    const ctxCard = state.chatCardId ? PE.getCard(state.chatCardId) : null;
+    const history = state.chat.filter((m) => m.role !== 'sys').slice(-8).map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text }));
+    addMsg('sys', '思考中…');
+    try {
+      const data = await PE.api.chat(history, ctxCard);
+      state.chat = state.chat.filter((m) => m.text !== '思考中…');
+      addMsg('ai', data.reply || '（空回复）');
+    } catch (e) {
+      state.chat = state.chat.filter((m) => m.text !== '思考中…');
+      addMsg('sys', `调用失败：${e.detail || e.message}`);
+    }
+  }
+
+  /* ---------- 添加卡片 ---------- */
+  function parseParts(text) {
+    return text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => {
+        const [form = '', type = 'root', origin = 'english', zh = ''] = l.split('|').map((s) => s.trim());
+        return [form, type, origin, zh, ''];
+      });
+  }
+
+  function parseSrc(text) {
+    return text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => {
+        const [title = '', url = ''] = l.split('|').map((s) => s.trim());
+        return ['manual', title, url];
+      });
+  }
+
+  function fillAddForm(card) {
+    const f = $('#addForm');
+    f.term.value = card.term || '';
+    f.cat.value = card.cat || 'derivation';
+    f.parts.value = (card.parts || []).map((p) => `${p[0]}|${p[1]}|${p[2]}|${p[3]}`).join('\n');
+    f.zh.value = card.zh || '';
+    f.src.value = (card.src || []).map((s) => `${s[1]}|${s[2]}`).join('\n');
+  }
+
+  /* ---------- 设置 ---------- */
+  function refreshGhRow() {
+    const el = $('#stGh');
+    if (!el) return;
+    const token = PE.gh.token();
+    const gist = PE.gh.gist();
+    if (token && gist) {
+      el.textContent = `已连接 · ${gist.slice(0, 8)}…`;
+      el.style.color = 'var(--good)';
+    } else if (token) {
+      el.textContent = '有 Token，还没建仓库';
+      el.style.color = 'var(--warn)';
+    } else {
+      el.textContent = '未启用';
+      el.style.color = 'var(--ink-3)';
+    }
+    $('#inpGhToken').value = '';
+    $('#inpGhToken').placeholder = token ? '已保存，如需更换请重新输入' : 'ghp_... 或 github_pat_...';
+    $('#inpGhGist').value = gist || '';
+  }
+
+  function refreshKeyRow() {
+    const k = PE.localKey();
+    const el = $('#stKey');
+    if (!el) return;
+    el.textContent = k ? `已设置（${k.slice(0, 6)}…${k.slice(-4)}）` : '未设置';
+    el.style.color = k ? 'var(--good)' : 'var(--ink-3)';
+    $('#inpKey').value = '';
+    $('#inpKey').placeholder = k ? '已保存，如需更换请重新输入' : 'sk-...';
+  }
+
+  async function refreshHealth() {
+    try {
+      const h = await PE.api.health();
+      state.health = h;
+      $('#stHealth').textContent = h.ok ? `在线 · 模型 ${h.model}` : '异常';
+      $('#stAi').textContent = h.hasKey ? '已配置 key' : '未配置 key';
+      $('#stHealth').style.color = h.hasKey ? 'var(--good)' : 'var(--warn)';
+      $('#syncDot').className = 'dot ok';
+    } catch (e) {
+      $('#stHealth').textContent = '连不上服务端';
+      $('#stHealth').style.color = 'var(--bad)';
+      $('#stAi').textContent = '—';
+      $('#syncDot').className = 'dot err';
+    }
+    $('#stSyncId').textContent = PE.syncId();
+    const s = PE.state();
+    $('#stSyncAt').textContent = s.lastSyncAt ? PE.fmtTime(s.lastSyncAt) : '从未';
+    refreshKeyRow();
+    refreshGhRow();
+
+    const isLocal = window.__LOCAL_BACKEND__ && !window.PE_API_BASE;
+    const hasGh = PE.gh && PE.gh.token();
+    const syncBtn = $('#btnSyncNow');
+
+    if (isLocal && syncBtn) {
+      if (hasGh) {
+        $('#stSyncId').textContent = 'GitHub Gist';
+        syncBtn.disabled = false;
+        syncBtn.textContent = '立即同步';
+      } else {
+        $('#stSyncId').textContent = '本机浏览器';
+        $('#stSyncAt').textContent = '无需同步';
+        syncBtn.textContent = '本机存储 · 配 GitHub 可同步';
+        syncBtn.disabled = false;
+      }
+    }
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bind() {
+    document.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-cat]');
+      if (chip) {
+        state.filter = chip.dataset.cat;
+        state.searchTerm = '';
+        $('#searchInput').value = '';
+        renderFilters();
+        renderGrid();
+        return;
+      }
+      const open = e.target.closest('[data-open]');
+      if (open) {
+        state.chatCardId = open.dataset.open;
+        openDrawer(open.dataset.open);
+        return;
+      }
+      if (e.target.closest('[data-close]')) {
+        closeDrawers();
+        return;
+      }
+      const qbtn = e.target.closest('[data-q]');
+      if (qbtn && !qbtn.disabled) {
+        answerQuestion(qbtn.dataset.q, Number(qbtn.dataset.o));
+      }
+    });
+
+    $('#searchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const term = $('#searchInput').value.trim();
+      if (!term) return;
+      const cards = [...PE.allCards().values()];
+      const lower = term.toLowerCase();
+      const exact = cards.find((c) => c.term.toLowerCase() === lower || c.id === lower);
+      if (exact) return openDrawer(exact.id);
+      const fuzzy = cards.filter((c) => c.term.toLowerCase().includes(lower));
+      if (fuzzy.length === 1) return openDrawer(fuzzy[0].id);
+      if (fuzzy.length > 1) {
+        state.searchTerm = term;
+        state.filter = 'all';
+        renderFilters();
+        renderGrid();
+        toast(`匹配到 ${fuzzy.length} 条，已筛选`);
+        return;
+      }
+      await aiClassify(term);
+    });
+
+    $('#btnAskAi').addEventListener('click', () => {
+      const term = $('#searchInput').value.trim();
+      if (!term) return toast('先在上方输入一个词');
+      aiClassify(term);
+    });
+
+    $('#btnAddWord').addEventListener('click', () => {
+      fillAddForm({ term: $('#searchInput').value.trim() });
+      $('#addSheet').hidden = false;
+    });
+
+    $('#btnAi').addEventListener('click', () => {
+      $('#aiPanel').hidden = false;
+      renderChat();
+    });
+
+    $('#btnMenu').addEventListener('click', () => {
+      $('#settingsSheet').hidden = false;
+      refreshHealth();
+    });
+
+    $('#tabCards').addEventListener('click', () => showView('cards'));
+    $('#tabLog').addEventListener('click', () => {
+      showView('log');
+      document.body.scrollTop = 0;
+      window.scrollTo(0, 0);
+    });
+
+    $('#quizResetBtn') && $('#quizResetBtn').addEventListener('click', () => {});
+    $('#btnResetQuiz').addEventListener('click', () => {
+      PE.setProgress({});
+      PE.scheduleSync();
+      renderQuiz();
+      toast('已清空答题记录');
+    });
+
+    $('#btnExport').addEventListener('click', () => PE.exportData());
+    $('#fileImport').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        PE.importData(await f.text());
+        renderFilters(); renderGrid(); renderLog(); renderQuiz();
+        toast('导入成功', 'ok');
+      } catch (err) {
+        toast('导入失败：文件格式不对', 'bad');
+      }
+    });
+    $('#btnClearLog').addEventListener('click', () => {
+      if (!confirm('清空所有修正记录，并把卡片恢复成 AI 初稿？')) return;
+      PE.clearCorrections();
+      renderFilters(); renderGrid(); renderLog();
+      toast('已清空');
+    });
+
+    $('#chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = $('#chatInput').value.trim();
+      $('#chatInput').value = '';
+      if (t) sendChat(t);
+    });
+
+    const quick = [
+      '这类词还有哪些？',
+      '这个后缀还出现在哪些药名里？',
+      '给个记忆口诀',
+      '和刚才那个怎么区分？',
+    ];
+    $('#quickAsks').innerHTML = quick.map((q) => `<button data-ask="${esc(q)}">${esc(q)}</button>`).join('');
+    $('#quickAsks').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ask]');
+      if (b) sendChat(b.dataset.ask);
+    });
+
+    $('#addCat').innerHTML = PE.CAT_ORDER.map((c) => `<option value="${c}">${esc(PE.CAT_ZH[c])}</option>`).join('');
+
+    $('#btnAiFill').addEventListener('click', async () => {
+      const term = $('#addForm').term.value.trim();
+      if (!term) return toast('先填一个词');
+      const data = await aiClassify(term, { open: false }).catch(() => null);
+      if (data) {
+        fillAddForm(data);
+        $('#addSheet').hidden = false;
+        toast('已填入 AI 结果，改完再保存', 'ok');
+      }
+    });
+
+    $('#addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const term = f.term.value.trim();
+      if (!term) return;
+      const id = term.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const st = PE.state();
+      st.cards[id] = {
+        id, term, cat: f.cat.value, field: 'general',
+        parts: parseParts(f.parts.value), zh: f.zh.value.trim(), en: '',
+        rule: '手动添加', why: '用户自建卡片', not: {}, src: parseSrc(f.src.value),
+        conf: 1, provenance: 'user', _t: Date.now(),
+      };
+      PE.save(true);
+      PE.scheduleSync();
+      $('#addSheet').hidden = true;
+      renderFilters(); renderGrid();
+      openDrawer(id);
+      toast('已添加', 'ok');
+    });
+
+    $('#btnCopySync').addEventListener('click', async () => {
+      const id = PE.syncId();
+      try {
+        await navigator.clipboard.writeText(id);
+        toast('同步码已复制，贴到另一台设备的设置里', 'ok');
+      } catch {
+        prompt('手动复制下面这串同步码：', id);
+      }
+    });
+    $('#btnRotateSync').addEventListener('click', () => {
+      if (!confirm('重新生成后，另一台设备必须填新的同步码才能看到数据。继续？')) return;
+      PE.rotateSyncId();
+      refreshHealth();
+      toast('已生成新同步码', 'ok');
+    });
+    $('#btnSyncNow').addEventListener('click', async () => {
+      toast('同步中…');
+      const r = await PE.syncNow({ notify: true });
+      toast(r.ok ? '同步完成' : `同步失败：${r.error}`, r.ok ? 'ok' : 'bad');
+      refreshHealth();
+    });
+
+    $('#btnSaveKey').addEventListener('click', () => {
+      const v = $('#inpKey').value.trim();
+      if (!v) return toast('先填入 key');
+      if (!PE.setLocalKey(v)) return toast('浏览器存储不可用，无法保存', 'bad');
+      refreshKeyRow();
+      refreshHealth();
+      toast('已保存到本机浏览器', 'ok');
+    });
+    $('#btnClearKey').addEventListener('click', () => {
+      PE.setLocalKey('');
+      refreshKeyRow();
+      refreshHealth();
+      toast('已清除本机密钥');
+    });
+
+    $('#btnGhSave').addEventListener('click', async () => {
+      const token = $('#inpGhToken').value.trim();
+      const gist = $('#inpGhGist').value.trim();
+      if (token) PE.gh.setToken(token);
+      if (gist) PE.gh.setGist(gist);
+      if (!PE.gh.token()) return toast('先填一个 GitHub Token', 'bad');
+      toast('正在同步…');
+      const r = await PE.syncNow({ notify: true });
+      refreshGhRow();
+      refreshHealth();
+      if (r.ok && r.gist) toast(`已同步 · ${r.gist.slice(0, 8)}…`, 'ok');
+      else toast(r.ok ? '已同步' : `失败：${r.error}`, r.ok ? 'ok' : 'bad');
+    });
+
+    $('#btnGhCreate').addEventListener('click', async () => {
+      const token = $('#inpGhToken').value.trim() || PE.gh.token();
+      if (!token) return toast('先填一个 GitHub Token', 'bad');
+      PE.gh.setToken(token);
+      PE.gh.setGist('');
+      toast('正在创建私有 Gist…');
+      const r = await PE.syncNow({ notify: true });
+      refreshGhRow();
+      refreshHealth();
+      if (r.ok && r.gist) toast(`已创建：${r.gist}（换设备用这串）`, 'ok');
+      else toast(`失败：${r.error}`, 'bad');
+    });
+
+    $('#btnGhClear').addEventListener('click', () => {
+      PE.gh.setToken('');
+      PE.gh.setGist('');
+      refreshGhRow();
+      refreshHealth();
+      toast('已断开 GitHub 同步');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawers();
+    });
+
+    // 让筛选条紧贴顶栏
+    const setChipTop = () => {
+      const h = document.querySelector('.topbar').offsetHeight;
+      document.documentElement.style.setProperty('--chip-top', h + 'px');
+    };
+    setChipTop();
+    window.addEventListener('resize', setChipTop);
+
+    PE.onSync = (ok) => {
+      if (!ok) return;
+      renderFilters(); renderGrid(); renderQuiz();
+      if (!$('#logView').hidden) renderLog();
+    };
+  }
+
+  /* ---------- 启动 ---------- */
+  async function init() {
+    PE.indexBuiltin();
+    renderFilters();
+    renderGrid();
+    renderQuiz();
+    bind();
+    showView(location.hash === '#/log' ? 'log' : 'cards');
+
+    if (PE.fatalStorage) toast('浏览器存储不可用，本次修改不会保留', 'bad');
+
+    refreshHealth();
+    PE.syncNow().then((r) => {
+      if (r.ok) {
+        renderFilters(); renderGrid(); renderQuiz();
+        if (location.hash === '#/log') renderLog();
+      }
+    });
+
+    // 注册 Service Worker（PWA 离线）；file:// 下不注册
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
